@@ -1,0 +1,16 @@
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Simulation and derived data (kept locally, never committed)
+processed/
+
+# LaTeX auxiliary files; both figures/*.png and latex/*.pdf ARE tracked
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.fls
+*.fdb_latexmk
