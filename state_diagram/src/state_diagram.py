@@ -168,3 +168,61 @@ def wilson_interval(p,n=64,z=1.96):
     midpoint=(p+z*z/(2*n))/a
     radius=(z/a)*np.sqrt(p*(1-p)/n+z*z/(4*n*n))
     return np.clip(midpoint-radius,0,1),np.clip(midpoint+radius,0,1)
+
+
+def run_summary_global(order: pd.DataFrame, motion: pd.DataFrame):
+    """Global (non-cluster) state diagram, using the validated V1--V3 protocol.
+
+    Time means are computed per realization over WINDOW first, then averaged
+    across 64 realizations at each parameter point. P_among_E is the mean of
+    snapshot-wise P2/fE, defined only where fE > 0. A(T) is occupancy at the
+    final sampled time, not a demonstrated absorbing-state survival function.
+
+    This function is independent of the cluster dataset; run_summary() is kept
+    for older notebooks/scripts that still require the cluster observables.
+    """
+    required_order = set(RUN + ['time', 'fraction_elongated', 'polar_2', 'nematic_2'])
+    required_motion = set(RUN + ['time', 'velocity_polarization', 'mean_instantaneous_speed'])
+    if missing := required_order.difference(order.columns):
+        raise KeyError(f'Missing order parameter columns: {sorted(missing)}')
+    if missing := required_motion.difference(motion.columns):
+        raise KeyError(f'Missing motion columns: {sorted(missing)}')
+    if order.duplicated(RUN + ['time']).any() or motion.duplicated(RUN + ['time']).any():
+        raise ValueError('Duplicate run/time records in global input datasets')
+
+    op = order.copy()
+    op['P_among_E'] = op['polar_2'].div(
+        op['fraction_elongated'].where(op['fraction_elongated'] > 0)
+    )
+    a = late_per_run(op, ['fraction_elongated', 'polar_2', 'nematic_2', 'P_among_E'])
+    b = late_per_run(motion, ['velocity_polarization', 'mean_instantaneous_speed'])
+    runs = a.merge(b, on=RUN, validate='one_to_one')
+    if len(runs) != len(ALL_POINTS)*SEEDS_PER_POINT or not runs.groupby(POINT).size().eq(SEEDS_PER_POINT).all():
+        raise ValueError('Incomplete global late-time run set')
+
+    final = final_outcomes(order)
+    if len(final) != len(runs) or final.duplicated(RUN).any():
+        raise ValueError('Incomplete final-time occupancy records')
+    occ = final.groupby(POINT, as_index=False).agg(
+        A_T=('active_T', 'mean'),
+        n_active_T=('active_T', 'sum'),
+        mean_fE_T=('fraction_elongated', 'mean'),
+    )
+    defined = final.loc[final.active_T].groupby(POINT, as_index=False)['fraction_elongated'].mean()
+    defined = defined.rename(columns={'fraction_elongated':'mean_fE_active_T'})
+    occ = occ.merge(defined, on=POINT, how='left', validate='one_to_one')
+
+    metrics = ['fraction_elongated', 'polar_2', 'nematic_2', 'P_among_E',
+               'velocity_polarization', 'mean_instantaneous_speed']
+    point = runs.groupby(POINT, as_index=False)[metrics].mean()
+    var = (runs.groupby(POINT, as_index=False)[['fraction_elongated','polar_2']]
+           .var(ddof=1).rename(columns={'fraction_elongated':'var_fE',
+                                        'polar_2':'var_P2'}))
+    point = point.merge(occ, on=POINT, validate='one_to_one').merge(
+        var, on=POINT, validate='one_to_one'
+    )
+    counts = runs.groupby(POINT)['P_among_E'].count().rename('n_defined_P_among_E')
+    point = point.merge(counts.reset_index(), on=POINT, validate='one_to_one')
+    if len(point) != len(ALL_POINTS):
+        raise ValueError('Incomplete global state diagram')
+    return runs, point, final
