@@ -61,11 +61,13 @@ def load(name, *, columns=None, root=None):
     return pd.read_parquet(path,columns=columns)
 
 
-def save_figure(fig,filename,root=None):
-    p=Path(root or root_dir())/'figures'/filename
-    p.parent.mkdir(parents=True,exist_ok=True)
-    fig.savefig(p,dpi=300,bbox_inches='tight')
-    print('Saved:',p)
+def save_figure(fig, filename, root=None, *, dpi=300):
+    """Export figures with consistent backgrounds and tight boundaries."""
+    p = Path(root or root_dir()) / 'figures' / filename
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(p, dpi=dpi, bbox_inches='tight',
+                facecolor='white', edgecolor='white')
+    print('Saved:', p)
 
 
 def graph(data,phenotype,alignment,range_factor=1.):

@@ -261,10 +261,13 @@ def orientation_render(ax, cfg: Configuration, *, title=None):
         x, y = cfg.xy[i]
         a, b = float(cfg.major[i]), float(cfg.minor[i])
         dx, dy = [0.0], [0.0]
-        if x < a: dx.append(cfg.side)
-        if x > cfg.side - a: dx.append(-cfg.side)
-        if y < a: dy.append(cfg.side)
-        if y > cfg.side - a: dy.append(-cfg.side)
+        # Rotation can extend an ellipse beyond either unrotated semi-axis.
+        # A conservative PBC bounding radius avoids clipped copies.
+        extent = max(a, b)
+        if x < extent: dx.append(cfg.side)
+        if x > cfg.side - extent: dx.append(-cfg.side)
+        if y < extent: dy.append(cfg.side)
+        if y > cfg.side - extent: dy.append(-cfg.side)
         for ox in dx:
             for oy in dy:
                 patches.append(Ellipse((x + ox, y + oy), 2*a, 2*b,
