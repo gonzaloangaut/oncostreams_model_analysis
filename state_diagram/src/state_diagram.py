@@ -125,7 +125,7 @@ def run_summary(order,motion,clusters):
     return runs,means,final
 
 
-def tile_maps(table,items,filename,*,title=None,cols=3,annotate=True):
+def tile_maps(table,items,filename,*,title=None,cols=2,annotate=True):
     """Plot only measured points; axes are categorical, with no interpolation."""
     nrows=int(np.ceil(len(items)/cols))
     fig,axes=plt.subplots(nrows,cols,figsize=(6.5*cols,4.75*nrows),squeeze=False,constrained_layout=True)

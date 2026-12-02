@@ -6,8 +6,6 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{array}
 \usepackage{caption}
 \usepackage{geometry}
 \usepackage{pdflscape}
@@ -21,203 +19,189 @@
 \setlength{\parindent}{1.1em}
 \graphicspath{{../figures/}}
 
-\title{Diagrama de estados de un modelo de células deformables\\
-\large Morfología, organización colectiva y extinción de la actividad}
+\title{Diagrama de estados de un modelo de células deformables}
 \author{}
-\date{Noviembre de 2026}
+\date{}
 
 \begin{document}
 \maketitle
 
-\section{Objetivo y protocolo de simulación}
+\section{Objetivo y simulaciones}
 
-Queremos ver si la disponibilidad de espacio y las interacciones mecánicas pueden originar movimiento colectivo. Las células comienzan siendo todas redondas y pueden elongarse cuando hay espacio suficiente para satisfacer un criterio de elongación. Por lo tanto, el movimiento colectivo depende tanto del espacio (y, por ende, de la densidad celular $\rho$. (Ojo, acá $rho=\frac{Na}{A}$, con $a$ el área celular y $A$ el área total. Como las células se pueden superponer, no corresponde a la cantidad de espacio efectivo que las células ocupan en la caja)) como de las interacciones (y $\tilde{\kappa})$.
-
-Hicimos simulaciones que cubren la grilla
-\begin{align}
+Queremos estudiar si la disponibilidad de espacio y las interacciones
+mecánicas pueden dar origen a estructuras de movimiento colectivo en un
+sistema de células deformables. Las células comienzan siendo redondas y
+pueden elongarse si hay espacio suficiente. Variamos la densidad
+$\rho=Na_{\rm cel}/A$ (no necesariamente igual a la fracción de área
+ocupada, ya que las células pueden superponerse) y la intensidad de la
+repulsión $\widetilde\kappa$:
+\begin{align*}
 \rho &\in \{0.60,0.75,0.80,0.85,0.88,0.90,0.92,0.94,0.96,0.98,1.00\},\\
 \widetilde\kappa &\in \{0.75,1.50,2.00,2.25,2.50,2.75,3.00,4.00\}.
-\end{align}
-En total son $88$ puntos y $5632$ realizaciones ($64$ por punto), con
-$N=1000$, condiciones periódicas, paso $\Delta t=0.01$ y tiempo final
-$T=2000$. La configuración inicial contiene solo células redondas, con
-posiciones aleatorias. La deformación está permitida desde el comienzo:
-\emph{no} se impone una etapa inicial de relajación de redondas antes de
-habilitar la elongación. Se utilizó $AR_{\max}=2.7$,
-$\lambda_{\mathrm{core}}=1$, cinco propuestas internas de elongación y
-$\xi_{\mathrm{safe}}=0.8$. No se introdujo ruido aditivo angular ni
-traslacional; no obstante, las propuestas de deformación y las condiciones
-iniciales incorporan aleatoriedad.
+\end{align*}
+Son 88 puntos, con 64 realizaciones por punto ($N=1000$, condiciones
+periódicas, $\Delta t=0.01$ y tiempo final $T=2000$). Las posiciones
+iniciales son aleatorias. La deformación se
+permite desde el comienzo, sin una relajación previa de las redondas.
+Usamos $AR_{\max}=2.7$, $\lambda_{\rm core}=1$, cinco propuestas internas
+de elongación, $\xi_{\rm safe}=0.8$ y el protocolo de deformación
+instantánea, sin ruido aditivo angular ni traslacional.
 
-\subsection{Observables y promedios}
-
-Se estudia la fracción de células elongadas, la polarización y el orden nemático. Para los clusters
-polares de elongadas, $S_1$ denota el tamaño del mayor componente conectado, con conectividad espacial y una condición de alineamiento angular. Consideramos tanto $S_1/N$ como $S_1/N_E$.
-
-Los mapas de observables utilizan, para cada realización, el promedio
-temporal en $1500\leq t\leq2000$, seguido del promedio sobre las 64
-realizaciones. Calculamos la varianza entre realizaciones de esos promedios tardíos.
-
-La actividad morfológica muestreada se define por
+Caracterizamos el sistema mediante la fracción elongada $f_E=N_E/N$ y
+los parámetros de orden polar y nemático de las elongadas, normalizados
+por el número total de células:
 \begin{equation}
- A(t)=\frac{1}{64}\sum_{\alpha=1}^{64}
- \mathbf{1}\!\left[N_E^{(\alpha)}(t)>0\right].
- \label{eq:activity}
+ P_2=\frac{1}{N}\left|\sum_{i\in E}e^{\mathrm{i}\phi_i}\right|,
+ \qquad
+ Q_2=\frac{1}{N}\left|\sum_{i\in E}e^{2\mathrm{i}\phi_i}\right|.
+ \label{eq:globalorder}
 \end{equation}
-Esta cantidad mide la fracción de realizaciones con al menos una célula elongada en el snapshot observado.
+Aquí $E$ es el conjunto de elongadas y $\phi_i$ su orientación polar.
+Ambos órdenes están acotados por $f_E$. También usamos la fracción de
+realizaciones activas $A(t)$, es decir, aquellas con $N_E(t)>0$.
 
-\section{Resultados del diagrama completo}
+Promediamos en la ventana $1500\leq t\leq2000$ y luego sobre las realizaciones ($\langle\overline{X}\rangle$). Los
+observables globales se guardan cada 20 unidades de tiempo y los clusters
+cada 100. La figura~\ref{fig:temporal} muestra algunas evoluciones de
+$f_E$ que motivan la elección de esta ventana, que no necesariamente
+corresponde a un estado estacionario.
 
-\subsection{Regímenes morfológicos y organización colectiva}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{01_temporal_representatives.png}
+\caption{Evolución de $f_E$ para cuatro puntos. Mediana de las 64 realizaciones y banda entre los percentiles 25 y 75.}
+\label{fig:temporal}
+\end{figure}
+\FloatBarrier
 
-La figura~\ref{fig:maps} resume los principales observables de las simulaciones. Para interacciones pequeñas, casi todas las células permanecen
-elongadas durante la ventana tardía y aparecen estructuras colectivas con
-orden polar, polarización de velocidades y clusters extensos. Al incrementar
-la densidad y la repulsión se observa una región en la que disminuyen
-$\langle f_E\rangle$, el orden polar y la fracción de realizaciones activas
-a $T=2000$. La frontera aparente se desplaza hacia densidades menores al
-aumentar $\widetilde\kappa$.
+\section{Diagrama de estados}
 
-El atlas espacial de la figura~\ref{fig:atlas} presenta una
-realización por punto, elegida por su cercanía a la mediana de $f_E(T)$. Al no ser un promedio de configuraciones, hay puntos con diferentes destinos entre realizaciones.
+La figura~\ref{fig:maps} muestra el comportamiento global. Para repulsiones
+pequeñas, casi todas las células permanecen elongadas y aparecen
+estructuras con orden polar. Al aumentar la densidad y la repulsión
+disminuyen la fracción elongada, el orden polar y la fracción de
+realizaciones activas. La pérdida de actividad ocurre a densidades cada
+vez menores al aumentar $\widetilde\kappa$.
 
-\begin{landscape}
+\begin{figure}[htbp]
 \begin{center}
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{02_state_diagram_main.png}
-\captionof{figure}{Diagrama de estados de $88$ puntos. Promedios tardíos de
-la fracción elongada $f_E$, órdenes polar $P_2$ y nemático $Q_2$,
-polarización de velocidades $P_v$, mayor cluster polar de elongadas
-$S_1/N$ y fracción de realizaciones activas en el snapshot final $A(T)$.
-Cada casillero corresponde a una combinación efectivamente simulada;
-no se interpola.}
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{02_state_diagram_main.png}
+\captionof{figure}{Diagrama de estados de $88$ puntos. Promedios tardíos
+de la fracción elongada $f_E$, órdenes polar $P_2$ y nemático $Q_2$ y fracción de realizaciones activas
+en el snapshot final $A(T)$.}
 \label{fig:maps}
 \end{center}
-\end{landscape}
+\end{figure}
 
-\begin{landscape}
+El atlas de la figura~\ref{fig:atlas} muestra una configuración final
+representativa por punto (cercana a la mediana de $f_E(T)$). Permite ver
+las estructuras detrás de los observables, aunque no refleja por sí solo
+la variabilidad entre realizaciones.
+
+%\clearpage
+\begin{figure}[htbp]
 \begin{center}
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{03_final_configurations_atlas.png}
-\captionof{figure}{Atlas completo de configuraciones finales ($T=2000$),
-con densidad creciente horizontalmente y repulsión creciente hacia arriba.
-Las células redondas se muestran en gris y las elongadas según su
-orientación. Los bordes resaltados identifican puntos en los que a
-$T=2000$ se observaron tanto realizaciones activas como completamente
-redondas. La selección por mediana no revela toda la heterogeneidad.}
+\includegraphics[width=\linewidth,height=0.98\textheight,keepaspectratio]{03_final_configurations_atlas.png}
+\captionof{figure}{Configuraciones finales ($T=2000$): densidad creciente hacia la derecha y repulsión creciente hacia arriba. Las redondas están en gris y las elongadas coloreadas por su orientación polar. Los bordes resaltados indican puntos con destinos mixtos.}
 \label{fig:atlas}
 \end{center}
-\end{landscape}
+\end{figure}
 
-Los cortes de la figura~\ref{fig:cuts} permiten ver la caída de los observables fijando distintos valores del parámetro $\tilde{k}$, dependiendo de la densidad.
-
+Los cortes en densidad e interacción (figuras~\ref{fig:cuts}
+y~\ref{fig:kc}) y los mapas de varianza entre realizaciones
+(figura~\ref{fig:variance}) permiten identificar una región especialmente
+interesante para $\widetilde\kappa=2.50$: entre $\rho=0.96$ y $0.98$
+se observa una caída pronunciada de los observables y una gran dispersión
+de $f_E$. Por ahora esto identifica una región de interés, no un punto
+crítico: parte de la varianza puede deberse a los distintos destinos de las
+realizaciones a tiempo finito.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.7\linewidth]{02_density_cuts.png}
-\caption{Cortes en densidad para valores fijos de
-$\widetilde\kappa$. Se muestran $f_E$, $P_2$, $S_1/N$ y  $A(T)$.}
+\caption{Cortes en densidad para valores fijos de $\widetilde\kappa$.
+Se muestran $f_E$, $P_2$, $Q_2$ y $A(T)$. Las barras corresponden a
+intervalos aproximados del 95\,\% para las medias de realizaciones
+independientes ($\pm1.96$ errores estándar) y a intervalos de Wilson
+para $A(T)$. Las líneas unen puntos simulados.}
 \label{fig:cuts}
 \end{figure}
-
-En la figura \ref{fig:kc} se ven los mismos cortes pero ahora se toman densidades fijas y se varía $\tilde{\kappa}$.
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.7\linewidth]{02_interaction_cuts.png}
-\caption{Los mismos observables de la figura~\ref{fig:cuts},
-representados al variar la intensidad de interacción a densidad fija.
-Estos cortes muestran el desplazamiento de la región de extinción en el
-plano $(\rho,\widetilde\kappa)$.}
+\caption{Los mismos observables de la figura~\ref{fig:cuts}, al variar la
+intensidad de interacción a densidad fija. Se utiliza el mismo criterio
+para las barras de error.}
 \label{fig:kc}
 \end{figure}
-
-En la figura ~\ref{fig:variance} se ve la varianza entre las realizaciones para algunos observables. En particular, se ve un pico en el observable $f_E$ en $\tilde{\kappa}=2.5$ en la región de densidad entre $0.96$ y $0.98$, lo que lo convierte en candidato para un punto crítico.
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{02_state_diagram_variability.png}
-\caption{Varianzas entre las 64 realizaciones de los promedios
-temporales tardíos de $f_E$, $P_2$ y $S_1/N$. Son medidas de
-heterogeneidad a tamaño y tiempo finitos, no susceptibilidades críticas.}
+\caption{Varianzas entre las 64 realizaciones de los promedios temporales
+tardíos de $f_E$ y $P_2$. Son medidas de heterogeneidad a tamaño y tiempo
+finitos.}
 \label{fig:variance}
 \end{figure}
 \FloatBarrier
 
-\subsection{Extinción morfológica en el corte $\widetilde\kappa=2.50$}
+\section{Extinción morfológica para $\widetilde\kappa=2.50$}
 
-Vamos a estudiar un poco más el caso $\widetilde\kappa=2.50$ que parece interesante. En este corte observamos un cambio especialmente pronunciado con la densidad junto con el pico en la varianza.
-La tabla~\ref{tab:k25} distingue el promedio tardío de $f_E$ de la ocupación morfológica en el tiempo final.
+\subsection{Actividad y heterogeneidad entre realizaciones}
 
-\begin{table}[htbp]
-\centering
-\caption{Actividad a $\widetilde\kappa=2.50$, $N=1000$.
-$\overline{f_E}$ es el promedio de la ventana
-$1500\leq t\leq2000$ y de las realizaciones, mientras que $A(T)$
-y $n_{\rm act}(T)$ corresponden al snapshot de $T=2000$.}
-\label{tab:k25}
-\begin{tabular}{@{}cccc@{}}
-\toprule
-$\rho$ & $\langle\overline{f_E}\rangle$ & $A(T)$ & $n_{\rm act}(T)$ \\
-\midrule
-0.90 & 0.720 & 1.000 & 64 \\
-0.92 & 0.646 & 1.000 & 64 \\
-0.94 & 0.576 & 1.000 & 64 \\
-0.96 & 0.455 & 0.922 & 59 \\
-0.98 & 0.117 & 0.344 & 22 \\
-1.00 & 0.006 & 0.047 & 3 \\
-\bottomrule
-\end{tabular}
-\end{table}
+La región con $\tilde{kappa}=2.5$ parece particularmente interesante porque a densidades medianas las células logran elongarse en su totalidad (o casi) y presentan orden polar junto con clusters de gran tamaño; mientras que al aumentar la densidad se ve el efecto de las células redondas y al final terminan todas en este estado.
 
-Para $(\rho,\widetilde\kappa)=(0.98,2.50)$, 42 realizaciones
-terminan completamente redondas y 22 conservan elongadas. Entre
-estas últimas, la fracción elongada media en $T$ es aproximadamente
-$0.369$; al incluir todas las realizaciones, baja a $0.127$.
-Esta diferencia motiva separar la fracción activa $A(t)$, la actividad
-condicionada a que todavía haya elongadas y el promedio del ensamble.
-La figura~\ref{fig:activity} muestra estas tres cantidades.
+Para $\rho=0.94$ las 64 realizaciones conservan elongadas al final de la
+simulación. Para $\rho=0.96$, $0.98$ y $1.00$ quedan activas 59, 22 y 3,
+respectivamente. En particular, a $\rho=0.98$ la fracción elongada media
+en $T=2000$ es $0.127$, pero entre las realizaciones que siguen activas
+es $0.369$. Conviene entonces distinguir la pérdida de realizaciones
+activas de la evolución de la población elongada dentro de ellas:
+\begin{equation}
+ \langle f_E(t)\rangle=A(t)\langle f_E(t)\mid N_E(t)>0\rangle.
+ \label{eq:decomposition}
+\end{equation}
+La figura~\ref{fig:activity} muestra la evolución de estas cantidades.
+Cuando no hay realizaciones activas, la media condicional no está
+definida (se representa como cero en la figura).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.99\linewidth]{04_activity_decomposition.png}
-\caption{Dinámica de la ocupación morfológica para
-$\widetilde\kappa=2.50$ y distintas densidades: $A(t)$, media de
-$f_E$ condicionada a $N_E(t)>0$, y media incondicional.
-La identidad $\langle f_E\rangle=A\langle f_E\rangle_{\rm act}$
-permite distinguir la extinción de realizaciones de la intensidad de
-actividad entre aquellas aún activas.}
+\caption{Dinámica de la ocupación morfológica para $\widetilde\kappa=2.50$
+y distintas densidades: $A(t)$, media de $f_E$ condicionada a $N_E(t)>0$
+y media incondicional. La identidad~\eqref{eq:decomposition} permite
+distinguir la pérdida de realizaciones activas de la intensidad de
+actividad entre aquellas que conservan elongadas.}
 \label{fig:activity}
 \end{figure}
 
-Algo interesante que se ve es que la principio siempre hay células que se elongan (aunque sea en un tiempo corto) pero después las redondas se acomodan y las elongadas se contraen por interactuar. Además, no se vieron reactivaciones después del primer retorno a $f_E=0$ en esta región con
-$\widetilde\kappa=2.5$. Hay un gran número de propuestas pero no hay lugar, por lo que hay como un atrapamiento morfológico efectivo, que parece comportarse como un estado absorbente (esto sucede para este conjunto de parámetros. Si $\tilde{\kappa}$ es mayor, puede suceder que haya siempre muchas reactivaciones pero por el hecho de que aunque haya lugar se vuelven a contraer las células que encuentran lugar porque chocan muy fuerte).
-\FloatBarrier
+En nueve puntos de la grilla encontramos tanto realizaciones activas
+como completamente redondas a $T=2000$ (figura~\ref{fig:mixed}). Algunas
+realizaciones que terminan redondas habían alcanzado cientos de células
+elongadas (figura~\ref{fig:outcomes}). Esto muestra que la extinción no
+se debe simplemente a que las células no puedan elongarse al comienzo.
 
-\subsection{Distintos destinos a idénticos parámetros}
-
-Las figuras~\ref{fig:mixed} y \ref{fig:outcomes} ilustran la
-heterogeneidad entre realizaciones de un mismo punto. Por ejemplo,
-para $(\rho,\widetilde\kappa)=(1.00,2.25)$ se observan 57
-realizaciones activas y siete completamente redondas al tiempo final;
-para $(0.98,2.50)$ la proporción se invierte. Algunas realizaciones
-que luego se extinguen habían alcanzado cientos de células elongadas
-y formado estructuras colectivas extensas. Por lo tanto, la extinción
-no corresponde exclusivamente a configuraciones que nunca pudieron
-elongarse.
+Para $\widetilde\kappa=2.50$ y $\rho\geq0.90$, todas las realizaciones
+presentaron elongadas en algún registro y, tras el primer retorno a
+cero, no observamos reactivaciones. Esto sugiere que el acomodamiento
+mecánico del sistema podría dificultar la aparición de nuevas elongadas.
+El estado completamente redondo parece comportarse como absorbente en
+las escalas de tiempo observadas.
 
 \begin{figure}[htbp]
 \begin{center}
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{03_mixed_final_outcomes.png}
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{03_mixed_final_outcomes.png}
 \captionof{figure}{Ejemplos de realizaciones con resultados diferentes
-a idénticos parámetros. La fila superior conserva células elongadas
-en $T=2000$; la inferior es completamente redonda. La clasificación
-``activa''.}
+a idénticos parámetros, en los nueve puntos con destinos mixtos. La fila
+superior conserva células elongadas en $T=2000$; la inferior es
+completamente redonda. Las elongadas están coloreadas según su
+orientación.}
 \label{fig:mixed}
 \end{center}
 \end{figure}
-
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.7\linewidth]{04_outcome_heterogeneity.png}
+\includegraphics[width=0.8\linewidth]{04_outcome_heterogeneity.png}
 \caption{Trayectorias individuales y distribuciones del snapshot final
 para dos puntos con destinos heterogéneos. Se distinguen realizaciones
 que terminan con $f_E(T)>0$ de aquellas con $f_E(T)=0$; la curva negra
@@ -226,58 +210,251 @@ es la media de ensamble.}
 \end{figure}
 \FloatBarrier
 
-\section{Mecanismo de extinción: evidencia y límites}
+\subsection{Elongaciones y contracciones}
 
-\subsection{Balance entre elongaciones y contracciones}
-
-El cambio en el número de elongadas obedece al balance de eventos
-\begin{equation}
- \Delta N_E=N_{R\to E}-N_{E\to R},
- \label{eq:balance}
-\end{equation}
-donde $N_{R\to E}$ cuenta elongaciones exitosas de redondas y
-$N_{E\to R}$ contracciones que terminan en células redondas.
-
-La figura~\ref{fig:mechanism} compara tres realizaciones con
-extinción tardía y tres supervivientes, elegidas para tener valores
-similares de $f_E$ en $t=300$. Resulta interesante que las extintas pueden alcanzar $f_E\gtrsim0.5$ y clusters polares grandes antes de perder la población elongada. Durante períodos prolongados, elongaciones y contracciones se compensan aproximadamente; cerca de la extinción ambas tasas terminan cayendo.
+Para entender un poco mejor cómo se llega al estado completamente
+redondo, miramos el balance de cambios de fenotipo,
+$\Delta N_E=N_{R\to E}-N_{E\to R}$, donde se cuentan las elongaciones
+exitosas y las contracciones que terminan en células redondas.
+En la figura~\ref{fig:mechanism} comparamos tres realizaciones que se
+extinguen tardíamente con otras tres que permanecen activas, elegidas
+con valores similares de $f_E$ a $t=300$. Durante períodos prolongados
+las tasas de elongación y contracción se compensan aproximadamente;
+al perderse la población elongada, ambas tasas terminan cayendo. La
+comparación muestra que la extinción puede ser un proceso tardío, pero
+no permite establecer qué desencadena la pérdida de actividad.
 
 \begin{figure}[htbp]
-\begin{center}
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{05_late_extinction_examples.png}
-\captionof{figure}{Tres pares ilustrativos de realizaciones a
-$(\rho,\widetilde\kappa)=(0.98,2.50)$: una se extingue y otra
-permanece activa a $T=2000$. Se comparan fracción elongada,
-cluster polar y tasas aceptadas de cambio de fenotipo. Las parejas
-se eligieron buscando $f_E$ similar en $t=300$; esta comparación
-observacional no establece causalidad.}
+\centering
+\includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{05_late_extinction_examples.png}
+\caption{Tres pares de realizaciones a $(\rho,\widetilde\kappa)=(0.98,2.50)$, una que termina redonda y otra activa. Se muestran $f_E$ y las tasas de cambios de fenotipo aceptados por célula y unidad de tiempo. Las líneas verticales indican $t=300$ y el primer cero muestreado de la realización que se extingue.}
 \label{fig:mechanism}
-\end{center}
+\end{figure}
+\FloatBarrier
+
+\section{Organización espacial: clusters}
+\label{sec:clusters}
+
+\subsection{Definiciones y ejemplos}
+
+Para complementar los parámetros de orden global, comparamos tres
+definiciones de cluster de elongadas. Los clusters son componentes
+conexos de grafos no dirigidos. Dos células $i,j$ se conectan según:
+\begin{align*}
+ \text{Espacial:}\quad &\xi_{ij}>e^{-1},\\
+ \text{Nemática:}\quad &\xi_{ij}>e^{-1},\qquad
+ |\cos(\phi_i-\phi_j)|\geq\cos(45^\circ),\\
+ \text{Polar:}\quad &\xi_{ij}>e^{-1},\qquad
+ \cos(\phi_i-\phi_j)\geq\cos(45^\circ).
+\end{align*}
+Aquí $\xi_{ij}$ es el solapamiento gaussiano normalizado, con condiciones
+periódicas. Para las redondas usamos solamente
+el criterio espacial. El criterio nemático admite también vecinos
+antiparalelos. El alineamiento se exige entre células conectadas por un
+enlace, no necesariamente entre todos los pares del cluster.
+
+Denotamos por $S_1$ y $S_2$ los tamaños de los dos mayores componentes
+(y por $n_c$ el número total de componentes). Al añadir restricciones
+a los enlaces se cumple
+$S_1^{\rm pol}\leq S_1^{\rm nem}\leq S_1^{\rm esp}$, pero no hay una
+relación análoga para $S_2$. 
+
+La figura~\ref{fig:clusterexamples} permite comparar las definiciones.
+A $(\rho,\widetilde\kappa)=(0.75,2.50)$ encontramos componentes grandes
+con los tres criterios. En la realización activa de $(0.98,2.50)$, el
+mayor cluster espacial contiene 322 de las 348 elongadas, mientras que
+los mayores clusters nemático y polar contienen ambos 175 células. Sin
+embargo, sus segundos componentes tienen tamaños diferentes (131 y 41).
+En la realización completamente redonda, las 1000 células forman un
+único componente espacial. En
+$(0.60,4.00)$, en cambio, encontramos clusters muy pequeños a pesar de
+que la mayoría de las células son elongadas.
+
+El último ejemplo, a $(0.94,2.50)$, muestra dos clusters polares en
+contacto, orientados en sentidos casi opuestos
+($\Delta\phi\simeq165^\circ$). Contienen 56 y 319 células y pertenecen
+a un mismo componente nemático de 379 células, pero siguen separados
+según el criterio polar. Es un ejemplo concreto de la diferencia entre
+ambas conectividades.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{06_clusters_a1_visual_01_rho_0.75_k_2.50_atlas.png}\par\smallskip
+\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{06_clusters_a1_visual_02_rho_0.98_k_2.50_active_pair.png}\par\smallskip
+\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{06_clusters_a1_visual_03_rho_0.98_k_2.50_extinct_pair.png}\par\smallskip
+\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{06_clusters_a1_visual_04_rho_0.60_k_4.00_atlas.png}\par\smallskip
+\includegraphics[width=0.98\linewidth,height=0.205\textheight,keepaspectratio]{06_clusters_a1_antiparallel_contact.png}
+\caption{Cinco configuraciones ilustrativas en $T=2000$. De izquierda a
+derecha: configuración original coloreada por orientación, mayor cluster
+espacial, nemático y polar de elongadas, y mayor cluster espacial de
+redondas. En los paneles de clusters se resalta en azul el componente
+seleccionado y se dejan en gris las demás células; en el panel polar de
+la última fila se muestran dos componentes distintos (azul y naranja).
+De arriba abajo: $(0.75,2.50)$, $(0.98,2.50)$ activa, $(0.98,2.50)$
+completamente redonda, $(0.60,4.00)$ y $(0.94,2.50)$, esta última con
+dos clusters polares antiparalelos en contacto. Son configuraciones
+individuales, no promedios.}
+\label{fig:clusterexamples}
+\end{figure}
+\FloatBarrier
+
+\subsection{Diagrama de conectividad}
+
+La figura~\ref{fig:clusterdiagram} y los cortes de las
+figuras~\ref{fig:clrhocuts} y~\ref{fig:clkcuts} muestran $S_1/N$ para las
+tres definiciones. Para $\widetilde\kappa=0.75$ prácticamente todas las
+células están elongadas y el mayor componente polar contiene entre el
+92 y el 96\,\% del sistema, en promedio. El criterio nemático apenas
+modifica el tamaño del mayor componente. Al aumentar la repulsión,
+los clusters se hacen más pequeños. Un componente grande no demuestra
+por sí solo percolación en condiciones periódicas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{07_cluster_diagram_three_definitions.png}
+\caption{Fracción elongada y tamaño relativo del mayor componente
+$S_1/N$ para los grafos espacial, nemático y polar de elongadas.
+Promedios de los seis registros de la ventana tardía por realización y
+luego de las 64 realizaciones por punto. Se usa el mismo rango de
+colores para los cuatro paneles.}
+\label{fig:clusterdiagram}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{07_cluster_diagram_density_cuts.png}
+\caption{Cortes en densidad de $S_1/N$ para las tres definiciones de
+cluster de elongadas y distintos valores fijos de $\widetilde\kappa$.
+Las barras muestran intervalos aproximados del 95\,\% para las medias
+entre realizaciones ($\pm1.96$ errores estándar, acotados al dominio del
+observable).}
+\label{fig:clrhocuts}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{07_cluster_diagram_interaction_cuts.png}
+\caption{Cortes en intensidad de interacción de $S_1/N$ para las tres
+definiciones de cluster de elongadas y distintas densidades fijas.
+Se utiliza el mismo criterio para las barras de error.}
+\label{fig:clkcuts}
+\end{figure}
+\FloatBarrier
+
+Las diferencias entre las definiciones (figura~\ref{fig:gaps}) se hacen
+más importantes para interacciones intermedias. La mayor diferencia
+media entre los tamaños del componente nemático y polar es de alrededor
+de un 6\,\% de las células del sistema. Admitir enlaces antiparalelos
+puede entonces reducir la fragmentación, sin que esto implique una
+fase nemática. La figura~\ref{fig:second} complementa esta comparación:
+los mayores componentes pueden tener igual tamaño y aun así diferir
+en los componentes secundarios. Además, la igualdad de tamaños es
+trivial si no hay elongadas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{07_cluster_diagram_connectivity_gaps.png}
+\caption{Diferencias entre las tres definiciones de conectividad:
+$(S_1^{\rm nem}-S_1^{\rm pol})/N$, la misma diferencia normalizada por
+$N_E$ cuando $N_E>0$, $(S_1^{\rm esp}-S_1^{\rm pol})/N$ y
+$n_c^{\rm pol}-n_c^{\rm nem}$. Las diferencias se calculan entre grafos
+de una misma configuración antes de promediar. Cada panel tiene su
+propia escala.}
+\label{fig:gaps}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{07_cluster_diagram_second_largest.png}
+\caption{Tamaño relativo del segundo mayor componente para las
+definiciones nemática y polar y fracción de registros tardíos en los
+que ambos mayores componentes tienen el mismo tamaño. Esta última
+cantidad incluye los casos $S_1^{\rm nem}=S_1^{\rm pol}=0$.}
+\label{fig:second}
+\end{figure}
+\FloatBarrier
+
+\subsection{Conectividad dentro de las elongadas}
+
+Una disminución de $S_1/N$ puede reflejar la pérdida de elongadas o una
+menor conectividad entre las que quedan. Para distinguir ambas
+contribuciones usamos $S_1/N_E$ y la identidad, válida por configuración,
+\begin{equation}
+ \frac{S_1}{N}=f_E\frac{S_1}{N_E},\qquad N_E>0.
+ \label{eq:clusterdecomp}
+\end{equation}
+Para estos promedios excluimos los registros sin elongadas y damos igual
+peso a cada realización que aporta al menos un registro definido. La
+identidad no equivale al producto de las medias obtenidas de esta forma.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{07_cluster_diagram_conditional_S1_over_NE.png}
+\caption{Tamaño del mayor cluster relativo a la población elongada para las tres definiciones ($N_E>0$). El último panel muestra la fracción de realizaciones que aportan al menos un registro definido en la ventana tardía.}
+\label{fig:conditional}
 \end{figure}
 
+Para $\widetilde\kappa=2.50$, entre $\rho=0.88$ y $0.98$, el mayor
+componente polar pasa de contener aproximadamente el 62\,\% al 41\,\%
+de las elongadas, y el espacial del 81\,\% al 56\,\%. Es decir, la caída
+de $S_1/N$ no se explica solamente por el factor $f_E$: también disminuye
+la conectividad relativa. A $\rho=1.00$
+los cocientes vuelven a aumentar, pero solo contribuyen cuatro
+realizaciones con muy pocas elongadas. Por ejemplo, para una única
+elongada se obtiene $S_1/N_E=1$ sin ninguna organización colectiva.
+\FloatBarrier
 
-\section{Pérdida de organización colectiva sin extinción}
+\section{Orden polar y nemático entre las elongadas}
 
-El diagrama también muestra un fenómeno distinto al de extinción
-morfológica. Para $\rho=0.60$, al incrementar
-$\widetilde\kappa$ de $3.00$ a $4.00$, la fracción elongada tardía
-cambia aproximadamente de $0.94$ a $0.85$, mientras que el orden
-polar $P_2$ disminuye de $0.63$ a $0.055$ y la fracción del mayor
-cluster polar $S_1/N$ de cerca de $0.49$ a $0.018$.
-Las 64 realizaciones siguen con elongadas en $T=2000$.
-Esto demuestra que una población mayoritariamente elongada puede
-permanecer morfológicamente activa sin mantener grandes estructuras polares globales. Sin embargo, en ese punto no hay redondas que es un poco lo agregado al modelo de Grosmann acá.
+Para comparar la simetría de la organización sin el factor $f_E$,
+calculamos, en cada registro con elongadas,
+\begin{equation}
+ P_E=\frac{P_2}{f_E},\qquad Q_E=\frac{Q_2}{f_E}.
+ \label{eq:conditionalorder}
+\end{equation}
+Estos parámetros miden el orden global de las elongadas, no el orden
+interno de un cluster. Usamos el mismo criterio de promedio condicional
+que para $S_1/N_E$ (con los registros de orden), y repetimos el análisis
+con $N_E\geq20$ para reducir el efecto de poblaciones muy pequeñas.
 
-\section{Conclusiones}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{07_cluster_diagram_conditional_orientation_order.png}
+\caption{Orden polar $P_E$, nemático $Q_E$ y diferencia $Q_E-P_E$ entre las elongadas ($N_E>0$). Se incluye la cobertura para el control $N_E\geq20$.}
+\label{fig:orderE}
+\end{figure}
 
-Vimos el diagrama de fases y una posible transición activa-absorbente, controlada tanto por la densidad como por la intensidad de repulsión.
+Para repulsiones pequeñas predomina el orden polar. En particular, en
+el corte $\widetilde\kappa=2.50$, a $\rho=0.98$ todavía encontramos
+$P_E\simeq0.371$ y $Q_E\simeq0.273$ usando el control $N_E\geq20$.
+No vemos evidencia clara de una fase nemática diferenciada. Aunque
+para $\widetilde\kappa=4.00$ aparece en algunos puntos $Q_E>P_E$, ambos
+órdenes son pequeños en buena parte de este régimen, por lo que no le
+daríamos demasiada importancia a esa diferencia por ahora.
 
-En particular, la diferencia entre las configuraciones iniciales
-completamente redondas (capaces de activar la elongación) y algunas
-configuraciones finales redondas (que parecen atrapadas por tiempos
-prolongados) sugiere un papel crucial de la historia mecánica. Esta observación motiva estudiar qué configuraciones permiten sostener el recambio morfológico y cuáles no.
+Sí parece interesante que para $(\rho,\widetilde\kappa)=(0.60,4.00)$
+las 64 realizaciones conservan elongadas al final, con
+$\langle\overline{f_E}\rangle\simeq0.84$, pero el mayor cluster polar
+contiene apenas alrededor del 2\,\% del sistema y ambos órdenes
+orientacionales son muy bajos. Es un régimen distinto al de extinción:
+la población permanece mayoritariamente elongada sin formar grandes
+estructuras colectivas.
+\FloatBarrier
 
-Como próximos pasos pensamos centrarnos en la etapa de posible transición, hacer simulaciones más largas y escaleo de tamaño finito.
+\section{Comentarios y próximos pasos}
 
+Por ahora distinguimos tres comportamientos: sistemas con una población
+elongada y grandes estructuras polares; sistemas mayoritariamente
+elongados pero con poco orden colectivo (por ejemplo, a baja densidad
+y repulsión fuerte); y sistemas que terminan completamente redondos.
+El análisis de clusters permite ver que, al acercarnos a la extinción,
+no solo disminuye la cantidad de elongadas sino también la conectividad
+relativa entre ellas.
+
+Nos interesa particularmente la región de $\widetilde\kappa=2.50$ y
+$\rho\simeq0.96$--$0.98$, tanto por el cambio de los observables como por
+la heterogeneidad entre realizaciones. Estamos extendiendo las
+simulaciones a $T=10\,000$ para densidades altas, para ver si las
+realizaciones activas persisten, si continúan extinguiéndose y si
+aparecen reactivaciones. A partir de esto podremos decidir dónde refinar
+la grilla de densidades y estudiar distintos tamaños de sistema para
+caracterizar mejor la posible transición.
 
 \end{document}
