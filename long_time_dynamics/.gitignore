@@ -1,0 +1,6 @@
+processed/
+ovito/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.tar.gz

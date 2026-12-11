@@ -1,0 +1,344 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{geometry}
+\usepackage{pdflscape}
+\usepackage{placeins}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\geometry{margin=2.35cm}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.1em}
+\graphicspath{{../figures/}{figures/}}
+
+\title{Persistencia, extinción y retroalimentación del movimiento colectivo}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Motivación y simulaciones}
+
+En el diagrama de estados vimos que, al aumentar la densidad y la
+repulsión, disminuyen tanto la población elongada como la organización
+colectiva. Nos interesó particularmente el corte $\widetilde\kappa=2.50$
+porque, para densidades altas, encontramos realizaciones con los mismos
+parámetros que terminan completamente redondas y otras que mantienen
+elongadas y estructuras polares.
+
+Para ver si estas diferencias se mantienen a tiempos más largos,
+extendimos las 64 realizaciones de cada uno de los puntos
+\[
+\rho\in\{0.94,0.96,0.98,1.00\},\qquad \widetilde\kappa=2.50,
+\]
+desde $T=2000$ hasta $T=10000$, sin cambiar los parámetros del modelo
+($N=1000$, $\Delta t=0.01$, condiciones periódicas, $AR_{\max}=2.7$,
+deformación instantánea, cinco propuestas de elongación, $\xi_{\rm safe}=0.8$,
+sin ruido aditivo angular ni traslacional, umbral de elongación $e^{-1}$). Los parámetros de orden se
+guardan cada 20 unidades de tiempo, los eventos de deformación en
+intervalos de 50, y los clusters y configuraciones de OVITO cada 100.
+Verificamos que los registros de orden anteriores a la continuación
+coinciden exactamente con los originales y que los contadores de cambios
+de fenotipo reproducen los cambios de $N_E$ en todos los intervalos de 100.
+
+\section{Persistencia y extinción de la actividad}
+
+Definimos $f_E=N_E/N$ y la fracción de realizaciones activas
+$A(t)=\Pr[N_E(t)>0]$, estimada sobre las 64 realizaciones. Es útil separar
+la disminución de la población elongada de la extinción de realizaciones:
+\begin{equation}
+\langle f_E(t)\rangle=A(t)\langle f_E(t)\mid N_E(t)>0\rangle.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{01_activity_decomposition.png}
+\caption{Fracción de realizaciones activas, fracción elongada media entre
+las activas y promedio sobre todas las realizaciones. En $A(t)$ se muestra
+el intervalo de Wilson del 95\,\% para cada tiempo. La línea vertical
+indica el final de la campaña original.}
+\label{fig:activity}
+\end{figure}
+
+\clearpage
+
+En la figura~\ref{fig:activity}, el panel izquierdo nos dice cuántas
+realizaciones siguen activas, el central cuántas elongadas quedan entre
+las activas y el derecho cómo evoluciona el promedio de todo el ensamble.
+A $\rho=0.94$ y $0.96$ no perdemos ninguna de las realizaciones activas al
+final de la campaña original. En cambio, a $\rho=0.98$ pasamos de 22 a 10:
+la actividad media sigue decayendo, principalmente por la extinción de
+realizaciones y no necesariamente porque disminuya la población elongada
+de las que sobreviven. A $\rho=1.00$ queda una sola realización con
+actividad residual (una elongada), que no constituye una población
+colectiva.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{01_individual_trajectories.png}
+\caption{Trayectorias individuales de $f_E$. Los colores distinguen
+las realizaciones activas y redondas en el último registro; la curva
+negra es el promedio de ensamble.}
+\label{fig:individual}
+\end{figure}
+
+En la figura~\ref{fig:individual} vemos que el promedio de ensamble
+oculta fluctuaciones individuales muy grandes. A $\rho=0.98$, algunas
+realizaciones que parecían activas durante miles de unidades de tiempo
+terminan completamente redondas, mientras que otras mantienen poblaciones
+elongadas considerables. Al comparar las dos últimas ventanas de 2000
+unidades siguiendo las mismas realizaciones supervivientes, no encontramos
+una caída sistemática de $f_E$ en esta densidad, a diferencia del promedio
+de ensamble. Esto es compatible con un régimen activo de larga duración
+que puede terminar extinguiéndose, aunque no alcanza para establecer
+estacionariedad ni persistencia indefinida.
+
+\subsection*{¿Qué ocurre una vez que todas las células son redondas?}
+
+Todas las realizaciones llegan a tener elongadas en algún momento.
+De las 122 que vuelven al estado completamente redondo, ninguna muestra
+una reactivación en los registros posteriores. Tampoco encontramos una
+sola elongación exitosa al revisar los intervalos completos de deformación
+contenidos en esos períodos, a pesar de que las redondas siguen intentando
+elongarse en cada paso. Esto es importante: la actividad no desaparece
+porque se suspenda la regla de elongación, sino porque el sistema alcanza
+configuraciones en las que no consigue volver a elongarse. El estado
+redondo se comporta como efectivamente absorbente en las escalas estudiadas.
+
+\clearpage
+\section{¿Cómo se llega a la extinción?}
+
+Nos concentramos en $\rho=0.98$, donde observamos tanto extinciones
+tardías como realizaciones que recuperan su población elongada luego de
+una disminución considerable, sin llegar al estado completamente redondo.
+Para comparar las 12 extinciones posteriores a $t=2000$, desplazamos el
+origen temporal de cada realización al primer registro con $N_E=0$,
+que llamamos $\tau_0$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{02_extinction_kinetics.png}
+\caption{Cinética cerca de las extinciones tardías a $\rho=0.98$.
+Izquierda: tasas de elongación y contracción por célula del sistema y
+unidad de tiempo. Derecha: éxitos por millón de llamadas de elongación.
+Agrupamos los intervalos de 50 por su centro en ventanas relativas de
+200 unidades; promediamos las tasas entre realizaciones y calculamos la
+probabilidad de éxito con los contadores acumulados.}
+\label{fig:kinetics}
+\end{figure}
+
+En el panel izquierdo de la figura~\ref{fig:kinetics}, las contracciones
+predominan sobre las elongaciones antes del colapso; ambas tasas disminuyen
+hasta anularse. En el derecho vemos que la probabilidad de éxito de una
+llamada también disminuye fuertemente: aunque cada vez hay más redondas
+intentando elongarse, estas encuentran cada vez menos oportunidades.
+Esto caracteriza el proceso de extinción, pero no determina por sí solo
+qué desencadena el colapso.
+
+En las figuras~\ref{fig:extinction} y~\ref{fig:recovery} comparamos dos
+secuencias espaciales. En la primera desaparecen casi todas las elongadas
+en un intervalo relativamente corto. El mayor cluster polar disminuye
+de tamaño, pero no necesariamente pierde miembros en términos relativos:
+$S_1^{\rm pol}/N_E$ puede incluso llegar a uno si quedan unas pocas
+elongadas juntas.
+
+En la segunda secuencia ocurre lo contrario. A partir de solo 60
+elongadas se vuelve a formar una población de casi 600 y un gran cluster
+polar. Los videos sugieren que las elongadas supervivientes pueden
+favorecer nuevas elongaciones y reconstruir las estructuras colectivas.
+Nos interesa distinguir si esto depende solo de cuántas elongadas hay
+o también de cómo están organizadas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.98\textheight,keepaspectratio]{02_extinction_1.png}
+\caption{Ejemplo de extinción tardía ($\rho=0.98$). Arriba: $f_E$ y tamaños
+de los mayores clusters espacial y polar de elongadas, normalizados por
+$N$. Los puntos negros indican los snapshots; la línea roja indica el
+primer cero observado. En la primera fila espacial las elongadas se
+colorean según su orientación polar; en la segunda se destaca el mayor
+cluster polar de cada configuración.}
+\label{fig:extinction}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.79\textheight,keepaspectratio]{02_recovery_1.png}
+\caption{Ejemplo de recuperación a la misma densidad y repulsión. Se usa
+la misma representación que en la figura~\ref{fig:extinction}. La línea
+roja indica el cruce descendente de $f_E=0.15$ empleado para seleccionar
+el caso, no un umbral físico de transición.}
+\label{fig:recovery}
+\end{figure}
+
+\section{Retroalimentación entre morfología y organización colectiva}
+
+Primero estudiamos cómo dependen los cambios de fenotipo de la población
+elongada. Tomamos los estados a partir de $t=2000$ con
+$20\leq N_E\leq980$ y contamos los eventos en las siguientes 100 unidades.
+Definimos la probabilidad de éxito de una llamada de elongación y las tasas
+por célula del sistema,
+\[
+p_{R\to E}=\frac{n_{R\to E}}{n_{\rm llamadas}},\qquad
+b=\frac{n_{R\to E}}{100N},\qquad
+ d=\frac{n_{E\to R}}{100N}.
+\]
+Cada llamada de elongación incluye cinco propuestas angulares. El cambio
+neto es $f_E(t+100)-f_E(t)=100(b-d)$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{03_population_kinetics.png}
+\caption{Cinética posterior en función de $f_E(t)$. Agrupamos los
+estados en intervalos de $f_E$ de ancho 0.05, promediamos primero dentro
+de cada realización y mostramos intervalos con al menos cinco
+realizaciones.}
+\label{fig:population}
+\end{figure}
+\FloatBarrier
+
+En la figura~\ref{fig:population} el eje horizontal es la fracción
+elongada al inicio de la ventana, no el tiempo. El panel izquierdo muestra
+que la probabilidad de elongación por llamada aumenta con $f_E$ para las
+tres densidades con estadística suficiente. Esto no es un efecto trivial
+del número de redondas: estamos normalizando por sus llamadas. Es una
+primera evidencia de retroalimentación entre población activa y elongación.
+
+En el panel central, la tasa total de elongaciones tiene un máximo a
+poblaciones intermedias: al aumentar $f_E$ crece la probabilidad de éxito,
+pero quedan menos redondas disponibles. Las tasas de elongación y
+contracción son comparables, lo que muestra que una población elongada
+aproximadamente estable puede mantenerse mediante un recambio continuo.
+En el panel derecho vemos el balance de ambas tasas. Para las densidades
+menores el crecimiento cambia de positivo a negativo al aumentar $f_E$,
+compatible con una tendencia hacia una población característica. A
+$\rho=0.98$ también aparece un crecimiento medio ligeramente negativo
+para las poblaciones más pequeñas; es una observación exploratoria, no
+una identificación de un umbral crítico.
+
+\subsection*{¿Importa cómo están organizadas las elongadas?}
+
+Para separar la organización de la cantidad de elongadas usamos
+$C_{\rm esp}=S_1^{\rm esp}/N_E$ y $C_{\rm pol}=S_1^{\rm pol}/N_E$, el
+orden polar entre las elongadas $P_E=P_2/f_E$, la velocidad media y la
+polarización de velocidades. Comparamos estados con valores similares de
+$f_E$, su variación en las 100 unidades anteriores y el tiempo de
+simulación (bloques de 1000). En la regresión usamos intervalos de $f_E$
+de 0.05 y su variación continua dentro de cada intervalo; cada realización
+tiene igual peso total.
+
+Para cada observable $X$, quitamos la parte explicada por esos controles
+y dividimos el residuo $X-\widehat X$ por su desviación estándar ponderada. Así,
+una unidad del predictor representa estar una desviación estándar
+residual por encima de la organización (o movilidad) esperada para un
+estado comparable. La figura~\ref{fig:feedback} muestra cuánto cambia
+cada resultado posterior por esa unidad.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{03_conditional_feedback.png}
+\caption{Asociaciones parciales a $\rho=0.98$ (21 realizaciones y 1126
+estados). Cada punto es un coeficiente por desviación estándar residual
+del observable de la fila. Izquierda: cambio en éxitos por millón de
+llamadas; centro: cambio en el número de contracciones; derecha: cambio
+neto adicional en $N_E$, todos durante las próximas 100 unidades. Las
+barras son intervalos aproximados del 95\,\%, agrupados por realización.}
+\label{fig:feedback}
+\end{figure}
+
+Los tres paneles de la figura~\ref{fig:feedback} se leen de la misma manera:
+un coeficiente positivo
+indica que el resultado aumenta con el observable, y uno negativo que
+disminuye. En particular, una mayor conectividad polar se asocia con
+más elongaciones exitosas por llamada, menos contracciones y una evolución
+netamente más favorable de la población elongada (unas 31 células
+adicionales en 100 unidades, respecto de estados comparables, por una
+desviación estándar residual de $C_{\rm pol}$). No significa que todas
+esas realizaciones necesariamente ganen 31 células.
+
+Lo más interesante es que la asociación polar persiste al controlar
+adicionalmente por la conectividad espacial (tercera fila). Parece importar
+no solo que las elongadas estén juntas, sino también su organización.
+Esto sugiere dos vías por las que la actividad colectiva podría sostenerse:
+favorecer nuevas elongaciones y reducir las contracciones.
+
+La asociación con el crecimiento posterior se mantiene al variar los
+intervalos de $f_E$, exigir $N_E\geq50$ y extender el horizonte a 300
+unidades; también aparece a $\rho=0.94$ y $0.96$. Sin embargo, para
+$20\leq N_E\leq250$ se debilita y el intervalo incluye el cero al
+controlar por la conectividad espacial. La evidencia es correlacional:
+no sabemos todavía si los clusters generan oportunidades de elongación,
+si simplemente se forman en configuraciones favorables o si interviene
+otro aspecto de la dinámica mecánica. Tampoco hemos probado que los
+coeficientes polar y espacial sean significativamente distintos.
+
+\FloatBarrier
+\section{Interpretación y próximos pasos}
+
+La pregunta inicial era si la disponibilidad de espacio permite la
+aparición del movimiento colectivo. Ahora aparece también la pregunta
+inversa: ¿puede el propio movimiento colectivo generar las condiciones
+necesarias para sostener la población que lo produce?
+
+En la agregación convencional de partículas activas, un cluster puede
+incorporar partículas que ya son autopropulsadas. En nuestro modelo
+podría existir otro mecanismo: al avanzar, las elongadas de un cluster
+reorganizan mecánicamente a las células de su entorno, generan
+posibilidades de elongación para las redondas y estas, al adquirir
+actividad, podrían incorporarse al movimiento colectivo. En ese caso
+no solo crece el cluster, sino también la población activa.
+\[
+\begin{gathered}
+\text{Movimiento colectivo}\ \downarrow\\
+\text{Reorganización mecánica}\ \downarrow\\
+\text{Oportunidades de elongación}\ \downarrow\\
+\text{Activación y reclutamiento de nuevas células}
+\end{gathered}
+\]
+La incorporación al cluster cerraría el ciclo: el movimiento colectivo
+podría crear nuevas células activas que, a su vez, contribuyen a sostenerlo.
+Esto podría explicar tanto las recuperaciones como el atrapamiento
+morfológico. Por ahora es una hipótesis: las figuras~\ref{fig:population}
+y~\ref{fig:feedback} muestran asociaciones favorables, pero no nos dicen
+si las elongadas generan las oportunidades o simplemente se encuentran
+en regiones que ya eran favorables.
+
+También intentamos estudiar la disponibilidad de espacio evaluando la
+regla de elongación del modelo en las configuraciones instantáneas de
+OVITO. Encontramos muy pocas oportunidades y ninguna relación espacial
+clara con los clusters. Es un análisis exploratorio: los registros están
+separados por 100 unidades de tiempo, mientras que las propuestas de
+elongación ocurren cada $0.01$. Una oportunidad puede aparecer y ser
+aprovechada entre dos registros. Para estudiar la generación dinámica
+de espacio necesitamos seguir los cambios de fenotipo individuales, no
+solo comparar configuraciones fijas.
+
+Para estudiarlo, haríamos continuaciones cortas de configuraciones
+activas a $\rho=0.98$, registrando los cambios de fenotipo individuales y
+las configuraciones con una resolución temporal mucho mayor. Nos
+interesa comparar la tasa de elongación de redondas cerca de clusters y
+cerca de elongadas aisladas (teniendo en cuenta cuántas redondas están
+expuestas), y seguir el alineamiento y la incorporación de las nuevas
+elongadas a los clusters. La aceptación de una elongación requiere
+solapamientos $\xi_{ij}\leq e^{-1}$, mientras que la conectividad que
+usamos para los clusters exige $\xi_{ij}>e^{-1}$; por lo tanto la
+incorporación a un cluster de varias células, según esta definición, es
+posterior al cambio de forma.
+Podríamos distinguir así las incorporaciones de partículas ya activas de
+las que se activan mediante cambios de fenotipo, y estimar cuánto
+contribuye cada mecanismo al crecimiento de los clusters. Si encontramos
+evidencia de reclutamiento, quedará por contrastarla con experimentos
+numéricos controlados y con la literatura de materia activa. Esa sería
+la siguiente etapa del análisis.
+
+\end{document}
