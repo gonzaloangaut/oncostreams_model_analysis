@@ -1,15 +1,9 @@
 \documentclass[11pt,a4paper]{article}
-
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[spanish]{babel}
 \AtBeginDocument{\spanishplainpercent}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
-\usepackage{caption}
-\usepackage{geometry}
-\usepackage{placeins}
+\usepackage{lmodern,amsmath,amssymb,graphicx,caption,geometry,placeins}
 \usepackage[expansion=false]{microtype}
 \usepackage[hidelinks,bookmarks=false]{hyperref}
 \geometry{margin=2.35cm}
@@ -17,494 +11,201 @@
 \setlength{\parskip}{0.35em}
 \setlength{\parindent}{1.1em}
 \graphicspath{{../figures/}{figures/}}
-\title{Reclutamiento y selección dinámica de células elongadas}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.65}
+\newcommand{\plotfig}[4][\linewidth]{\begin{figure}[htbp]\centering
+\includegraphics[width=#1,height=.76\textheight,keepaspectratio]{#2}\caption{#3}\label{#4}\end{figure}}
+\newcommand{\img}[2][\linewidth]{\includegraphics[width=#1,height=.76\textheight,keepaspectratio]{#2}}
+\newcommand{\R}{\mathrm{R}}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\vzero}{v_0}
 \author{}
 \date{}
-
-\newcommand{\recfig}[3]{\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{#1}\caption{#2}\label{#3}\end{figure}}
-
+\title{Reclutamiento y selección dinámica de células elongadas}
 \begin{document}
 \maketitle
-
 \section{Motivación y simulaciones}
+En las simulaciones largas vimos que, a densidades altas, el movimiento colectivo puede sostenerse durante mucho tiempo o extinguirse. La pregunta que queremos responder ahora es cómo se sostiene una población elongada en un medio en el que, en principio, resulta muy difícil encontrar espacio para elongarse. ¿Las propias células elongadas generan condiciones que favorecen nuevas elongaciones? Y, una vez que una célula se elonga, ¿qué determina que permanezca elongada y se incorpore a un grupo organizado?
 
-En las simulaciones largas vimos que, a densidades altas, la actividad puede
-mantenerse durante mucho tiempo o extinguirse por completo. Nos interesa
-entender qué permite que una población de células elongadas se sostenga a
-pesar de las restricciones geométricas. En particular, queremos distinguir
-la generación de nuevas oportunidades de elongación de la persistencia de
-las células que ya están elongadas, y ver cómo interviene la organización
-polar en cada proceso.
+Continuamos 70 realizaciones activas del diagrama de estados desde $t=2000$, con $N=1000$, $\widetilde\kappa=2.5$, $\Delta t=0.01$ y $\rho=0.94$, $0.96$ y $0.98$ (24, 24 y 22 realizaciones, respectivamente). Llamamos $\tau=t-2000$ al tiempo desde el checkpoint. Cada trayectoria cubre $0\leq\tau\leq100$, es decir, 10000 pasos de integración. La ventana es más corta que las simulaciones del diagrama de estados, pero guardamos la geometría y los eventos a una resolución mucho mayor: podemos reconstruir cada visita del barrido de deformación, incluidas las modificaciones de células visitadas anteriormente en ese mismo paso. La muestra inicial incluye diversos valores de $f_E$, pero está condicionada a estados activos; no estima la probabilidad global de actividad a cada densidad.
 
-Continuamos 24 realizaciones del diagrama de estados (ocho por densidad),
-seleccionadas entre checkpoints activos para cubrir distintas fracciones
-elongadas iniciales, con
+\section{Una población sostenida por recambio morfológico}
+Aunque la fracción elongada $f_E=N_E/N$ cambia relativamente poco en muchas de estas trayectorias (por ejemplo, de $0.585$ a $0.583$ en promedio a $\rho=0.94$), contamos 58812 elongaciones y 59056 contracciones aceptadas en total. En la Fig.~\ref{fig:flux}, los flujos por célula y unidad de tiempo son similares en ambas direcciones. Por lo tanto, una fracción elongada aproximadamente constante no significa que las mismas células estén elongadas todo el tiempo.
+
+\plotfig[.65\linewidth]{population_flux}{Flujos de elongación y contracción por célula de la población total durante $0\leq\tau\leq100$. Puntos: realizaciones; diamantes: medias por densidad.}{fig:flux}
+
+Para comparar la propensión a cambiar de forma debemos tener en cuenta cuántas células pueden hacerlo. Sea $A_R$ el número de visitas a células redondas y $A_E$ el de visitas a elongadas. Definimos las exposiciones $T_R=A_R\Delta t$, $T_E=A_E\Delta t$: equivalen al tiempo acumulado en cada fenotipo, discretizado al comienzo de las visitas. Si $b$ y $d$ son los eventos aceptados de elongación y contracción, respectivamente,
 \[
- \rho\in\{0.94,0.96,0.98\},\qquad \widetilde\kappa=2.50,\qquad
- N=1000,\qquad \Delta t=0.01.
+ \lambda_{R\to E}=\frac{b}{T_R},\qquad
+ \lambda_{E\to R}=\frac{d}{T_E}.
 \]
-Los demás parámetros son los mismos de las simulaciones largas. Partimos de
-$t=2000$ y seguimos cada realización durante 100 unidades de tiempo. Usamos
-$\tau=t-2000$. Guardamos las configuraciones en cada paso, los cambios de
-fenotipo, el orden de visita del barrido de deformación y las cantidades
-mecánicas que determinan las solicitudes de contracción. Esto nos permite
-reconstruir la geometría inmediatamente anterior a cada evento, incluso si
-hubo otros cambios de forma en el mismo paso. Las fuerzas se evalúan después
-del barrido y antes del movimiento; una solicitud de contracción utiliza la
-evaluación mecánica del paso anterior.
+La tasa de contracción cuenta eventos aceptados (más del 98\% de las solicitudes son aceptadas), no sólo solicitudes. No estamos dividiendo las contracciones por todas las células, sino por el tiempo durante el cual las células estuvieron elongadas y pudieron contraerse. Las tasas agrupadas de elongación disminuyen de $0.0226$ a $0.0125$ entre $\rho=0.94$ y $0.98$; las de contracción aumentan de $0.0159$ a $0.0187$ (Fig.~\ref{fig:rates}).
 
-Las 24 continuaciones pasan los controles de integridad y del balance
-$\Delta N_E=n_{R\to E}-n_{E\to R}$. Observamos 20000 elongaciones y 20011
-contracciones aceptadas. Aunque la población elongada total cambia poco,
-hay un recambio considerable. La tasa de elongación por unidad de exposición
-de las redondas disminuye de $0.0236$ a $0.0118$ entre $\rho=0.94$ y $0.98$;
-la de contracción se normaliza por la exposición de las elongadas, no por la
-población total. Una realización a $\rho=0.98$ se extingue casi al comienzo
-(tres contracciones y ninguna elongación). No usamos el conjunto como una
-muestra representativa de las densidades: las comparaciones entre células,
-eventos y ventanas de una misma realización no son réplicas independientes.
+\plotfig{rates}{Izquierda: tasa de elongación por unidad de exposición de las redondas. Derecha: tasa de contracción por unidad de exposición de las elongadas. Los diamantes representan los cocientes de conteos y exposiciones agrupados.}{fig:rates}
 
-\section{Espacio disponible y generación de nuevas elongadas}
+El balance exacto en una ventana de duración $\Delta\tau$ es $\Delta N_E=b-d$. Si $\bar f_E=T_E/(N\Delta\tau)$, resulta
+\begin{equation}
+ \frac{\Delta f_E}{\Delta\tau}=(1-\bar f_E)\lambda_{R\to E}-\bar f_E\lambda_{E\to R}.
+ \label{eq:balance}
+\end{equation}
+En notación diferencial, $\dot f_E=(1-f_E)\lambda_{R\to E}-f_E\lambda_{E\to R}$. Esta identidad conecta las transiciones microscópicas con la dinámica macroscópica; todavía no es una ecuación cerrada, porque las tasas dependen de la organización, las fuerzas y la historia de la población. Una realización a $\rho=0.98$ se extingue casi al inicio; las cantidades condicionadas a la presencia de elongadas quedan indefinidas cuando no hay exposición.
 
-\subsection*{Composición local y probabilidad de elongación}
+\section{¿Dónde es posible elongarse?}
+\subsection{Composición del entorno}
+Medimos la probabilidad de elongación por visita de una redonda, contando la fracción $f_E^{\rm loc}$ de elongadas entre sus vecinos con centros a distancia menor que $4r_0$. Usamos los 58812 éxitos y 5000 visitas fallidas muestreadas por realización (408812 visitas en total); los fracasos se ponderan por la inversa de su probabilidad de selección. Así el denominador representa las oportunidades de elongar, no sólo los eventos que observamos.
 
-Para cada intento de elongación contamos las células vecinas cuyos centros
-están a menos de $4r_0$ de la focal, sin incluir a esta última. Definimos
-$f_E^{\rm loc}=n_E/n_4$, donde $n_4=n_E+n_R$ es el número total de vecinas.
-Usamos todos los intentos exitosos y una muestra uniforme de 5000 intentos
-fallidos por realización, ponderados por la inversa de su probabilidad de
-inclusión. Las probabilidades son cocientes de totales ponderados, no
-fracciones calculadas solo sobre los eventos exitosos.
+\plotfig[.67\linewidth]{local_success}{Probabilidad observada de elongación por visita frente a la composición local, a las tres densidades.}{fig:local}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.60\linewidth]{02_local_composition_observed.png}
-\caption{Probabilidad observada de elongación por intento en función de la
-fracción elongada local, en un radio de $4r_0$.}
-\label{fig:composition}
+La probabilidad crece fuertemente con la fracción elongada local y las curvas se acercan entre sí (Fig.~\ref{fig:local}). Esto sugiere que la composición del entorno es una variable relevante más allá de la densidad global. No implica por sí mismo una relación causal ni un colapso universal.
+
+\subsection{Existencia y amplitud de las ventanas}
+Para separar efectos geométricos definimos $q$ como la fracción de direcciones de propuesta en las que la elongación sería admisible, incluyendo el desplazamiento del centro que acompaña a la deformación. Con cinco direcciones uniformes independientes, la probabilidad geométrica de encontrar al menos una dirección válida es $p_5=1-(1-q)^5$. El Apéndice~\ref{app:q} explica cómo obtenemos $q$ sin modificar el algoritmo de simulación. Los controles de las notebooks comparan esta predicción con la probabilidad observada.
+
+\plotfig{windows}{Izquierda: fracción de visitas en las que existe alguna dirección posible. Derecha: amplitud angular media condicionada a que exista una ventana. Se omiten estimaciones condicionadas con escaso soporte de fracasos factibles.}{fig:windows}
+
+La Fig.~\ref{fig:windows} separa dos explicaciones posibles: que las ventanas sean más anchas o que haya más configuraciones en las que exista alguna ventana. La amplitud condicionada sigue siendo pequeña, del orden de unos pocos grados de arco total; el cambio más marcado es la existencia de ventanas admisibles. Es decir, cerca de elongadas aparecen más lugares donde resulta posible elongarse, sin que necesariamente sea fácil encontrar una dirección válida.
+
+\subsection{Control por densidad local y organización}
+¿No estamos simplemente midiendo regiones de menor densidad? Como indicador de densidad de centros usamos $\rho_{\rm loc}=n_4/16$, donde $n_4$ es el número de vecinos dentro de $4r_0$. Con la normalización por el área de la célula, el área del círculo de observación es 16 veces mayor. Este indicador no mide exactamente el área ocupada por cuerpos anisotrópicos.
+
+\begin{figure}[htbp]\centering
+\img[.48\linewidth]{density}\\[.4em]
+\img{fixed_n4}
+\caption{Arriba: densidad local de centros según la composición del entorno. Abajo: probabilidad de elongación a número de vecinos fijo.}
+\label{fig:density}
 \end{figure}
 
-La probabilidad de elongación aumenta fuertemente con la fracción elongada
-local (figura~\ref{fig:composition}). Para $\rho=0.94$ pasa de aproximadamente
-$3.7\times10^{-5}$ en el primer intervalo a $1.44\times10^{-3}$ en el último.
-Lo más llamativo es el aparente colapso de las curvas para las tres densidades,
-especialmente fuera del primer intervalo. Esto sugiere que la composición
-morfológica local es una variable relevante para describir la activación,
-aun cuando las densidades globales tengan comportamientos muy diferentes a
-tiempos largos. No implica una ley universal ni independencia de la densidad
-local. La tendencia creciente también se observa al variar el radio.
+Las regiones ricas en elongadas tienden a tener menos centros vecinos (Fig.~\ref{fig:density}), por lo que parte de la tendencia anterior puede deberse a la densidad. Sin embargo, incluso para $n_4$ fijo, especialmente $n_4=15$, se mantiene el aumento de la probabilidad de elongación con la fracción elongada local. No es equivalente estar rodeado de redondas que de elongadas; la forma y disposición de los cuerpos también importan.
 
-\subsection*{Geometría de las oportunidades de elongación}
+Definimos componentes polares conectando elongadas con solapamiento gaussiano mayor que $e^{-1}$ y diferencia de orientación menor que $45^\circ$. Una célula de tamaño polar uno no tiene vínculos polares, pero puede tener vecinos espaciales. Clasificamos el entorno por el tamaño de la componente de la elongada más cercana si está dentro de $4r_0$.
 
-Para entender el origen geométrico de esta dependencia, reconstruimos el
-entorno inmediatamente anterior a cada intento. Definimos $q$ como la
-fracción del intervalo angular $[0,2\pi)$ en que la deformación propuesta
-(incluido el corrimiento del centro) satisface la condición de solapamiento.
-Con las cinco propuestas uniformes independientes del modelo,
-\begin{equation}
- p_5(q)=1-(1-q)^5.
-\end{equation}
-La elección de cinco propuestas fue estudiada en el análisis preliminar.
-La reconstrucción nos permite estudiar oportunidades incluso cuando no se
-concreta una elongación.
+\plotfig{context}{Probabilidad observada de elongación según composición local y tamaño de la componente polar más próxima.}{fig:context}
 
-Podemos separar la existencia de una oportunidad de su amplitud angular:
-\begin{equation}
- \langle p_5\rangle=\Pr(q>0)\langle p_5\mid q>0\rangle.
-\end{equation}
-\recfig{02_window_existence_width.png}{Existencia de ventanas admisibles y amplitud angular y probabilidad de éxito condicionadas a que exista una ventana, en función de la fracción elongada local. Las cantidades condicionadas se muestran solo cuando hay al menos cinco intentos fallidos factibles en la muestra, además del soporte usado en las comparaciones de composición.}{fig:window_width}
-
-El aumento está asociado principalmente con una mayor frecuencia de
-configuraciones que admiten alguna elongación
-(figura~\ref{fig:window_width}). Por ejemplo, a $\rho=0.94$ la fracción de
-intentos con $q>0$ pasa de $0.074\,\%$ a $2.43\,\%$ entre los extremos de
-composición local, mientras que la probabilidad de éxito predicha condicionada
-a $q>0$ pasa de $2.72\,\%$ a $4.55\,\%$. Las ventanas suelen ser estrechas:
-la amplitud angular total media condicionada está entre aproximadamente
-$2^\circ$ y $5^\circ$. La dependencia de su amplitud con la composición
-es mucho menos marcada que la de su existencia.
-
-\subsection*{Composición y densidad local}
-
-Una posible explicación es que los entornos ricos en elongadas sean también
-más diluidos. Para estudiar esto, definimos $n_4$ como el número total de
-células vecinas, tanto redondas como elongadas, cuyos centros se encuentran
-a una distancia menor que $4r_0$ del centro de la célula focal, sin incluir
-a esta última. Como las células conservan su área $\pi r_0^2$, definimos
-una medida adimensional de densidad local de centros,
-\begin{equation}
-	\rho_{\rm loc}=\frac{n_4\pi r_0^2}{\pi(4r_0)^2}
-	=\frac{n_4}{16}.
-\end{equation}
-Esta cantidad no representa exactamente la fracción de área ocupada
-dentro del entorno, ya que no tiene en cuenta la porción de cada célula
-que queda dentro de la región de observación. Sin embargo, nos permite
-comparar entornos con el mismo número de vecinos, aunque sus formas y
-disposición sean diferentes.
-
-\recfig{02_density_vs_composition.png}{Densidad local media de centros en función de la composición, ponderada por exposición. Líneas finas por realización y gruesas para el cociente de totales de cada densidad global.}{fig:density_composition}
-
-En efecto, entre los intervalos extremos de composición la densidad local
-media baja aproximadamente un $14$--$17\,\%$ para las tres densidades globales
-(figura~\ref{fig:density_composition}). Esto podría contribuir a explicar
-la dependencia observada. Para separar ambos efectos, repetimos la comparación
-a número fijo de vecinas (figura~\ref{fig:fixed_density}).
-
-\recfig{02_composition_fixed_density.png}{Probabilidad observada de elongación en función de la fracción elongada local a número fijo de vecinas $n_4$. Se muestran conteos con suficiente soporte en las tres densidades; los intervalos requieren al menos 30 intentos fallidos muestreados.}{fig:fixed_density}
-
-La probabilidad depende fuertemente del número de vecinas, pero a igual
-$n_4$, especialmente para 15 y 16 vecinas, sigue aumentando con la
-fracción elongada.
-
-La menor densidad de centros no explica por sí sola la asociación observada
-entre composición y activación. La geometría anisotrópica y la disposición de
-las elongadas podrían aportar información adicional. También es posible que
-la actividad genere regiones localmente menos densas. Todavía no podemos
-separar ambas contribuciones; la figura~\ref{fig:window_width} describe
-la asociación total, sin controlar por densidad.
-
-\subsection*{Tamaño de los componentes polares}
-
-Una vez estudiada la influencia de la composición y la densidad local,
-nos preguntamos si también importa cómo están organizadas las células
-elongadas del entorno. En la figura~\ref{fig:cluster_activation}
-separamos los intentos de elongación según el tamaño del componente
-polar al que pertenece la elongada más próxima.
-
-\recfig{02_cluster_conditioned.png}{Probabilidad de elongación a distintas composiciones locales, separando según el tamaño del componente polar de la elongada más próxima (a menos de $4r_0$). Los componentes se definen con el mismo grafo de solapamiento gaussiano y criterio polar de $45^\circ$ del diagrama de estados.}{fig:cluster_activation}
-
-
-A composición local similar, los intentos cercanos a componentes polares
-grandes ($S>20$) son menos exitosos que los cercanos a componentes de
-tamaño uno ($S=1$). Esto último no implica que la elongada esté
-espacialmente aislada.
-
-Para ver si la diferencia se debe a la densidad local, comparamos dentro
-de cada realización intentos con igual $n_4$ y en el mismo intervalo de
-$f_E^{\rm loc}$. Calculamos la diferencia de probabilidades
- $\Delta p=p_{\rm elong}(S>20)-p_{\rm elong}(S=1)$ y promediamos las
-diferencias ponderando por la menor exposición de ambos grupos.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.64\linewidth]{02_cluster_conditioned_density_left.png}
-\caption{Diferencia $10^6\Delta p$ (elongaciones por millón de intentos)
- a igual número de vecinos y similar composición local. Cada punto es una
- realización y los rombos indican las medianas.}
-\label{fig:cluster_density}
-\end{figure}
-
-La diferencia sigue siendo negativa en 21 de las 22 realizaciones
-comparables (figura~\ref{fig:cluster_density}); en la restante es nula.
-No encontramos, por lo tanto, una ventaja de elongación cerca de clusters
-grandes a densidad de centros y composición similares. Esto no implica
- que inhiban causalmente la elongación. Su papel podría ser distinto del
- de las elongadas menos organizadas, como veremos al estudiar su persistencia.
-
+La Fig.~\ref{fig:context} muestra que el crecimiento con $f_E^{\rm loc}$ persiste para distintos tamaños de grupo. Para intervalos comparables de composición, la probabilidad suele ser menor cerca de componentes grandes que cerca de elongadas sin conexiones polares. No debemos interpretar esto como una desventaja general de los clusters: estamos midiendo las oportunidades disponibles para una redonda en su entorno, no la supervivencia de las elongadas que los componen. Además, el indicador de densidad local y las configuraciones geométricas pueden diferir entre esos entornos.
 \FloatBarrier
-\subsection*{Qué cambia cuando una célula se elonga}
 
-Para separar el efecto de la deformación del movimiento posterior,
-reconstruimos una elongación focal antes y después del cambio de forma,
-manteniendo todas las demás células fijas. Consideramos las redondas que
-estaban inicialmente a menos de $4r_0$ y las separamos en tres sectores:
-delante, detrás y a los costados de la dirección de elongación (sectores
-frontal y posterior de semiapertura $60^\circ$). Para cada vecina redonda
-calculamos $q^-$ y $q^+$, las fracciones de orientaciones admisibles antes
-y después de la deformación de la focal, respectivamente.
+\section{La elongación modifica el espacio disponible}
+Hasta aquí observamos una asociación entre la presencia de elongadas y la accesibilidad geométrica. Para acercarnos al mecanismo consideramos el instante exacto en que una célula cambia de forma. Recalculamos las ventanas de sus vecinas redondas con la geometría inmediatamente anterior y posterior al evento, sin avanzar el movimiento. Una apertura indica paso de $q=0$ a $q>0$; un cierre, el cambio inverso. Los sectores se definen delante, detrás y a los lados de acuerdo con la nueva orientación de la célula focal.
 
-\recfig{03_open_close.png}{Aperturas y cierres de ventanas de elongación inmediatamente después de una deformación focal. Para una apertura se consideran las redondas con $q^-=0$; para un cierre, aquellas con $q^->0$. Puntos por realización y medias de realizaciones.}{fig:open_close}
-
-La deformación abre ventanas principalmente detrás de la célula y las
-cierra principalmente delante (figura~\ref{fig:open_close}). Entre las
-redondas susceptibles de adquirir una ventana, aproximadamente un
-$2$--$2.5\,\%$ lo hace en el sector posterior. Entre las susceptibles de
-perderla, alrededor de un $73$--$78\,\%$ lo hace en el frontal, aunque hay
-pocas ventanas inicialmente abiertas. Los dos porcentajes tienen
-denominadores diferentes. El resultado es un efecto geométrico directo de
-la elongación registrada, que incluye tanto el cambio de forma como el
-corrimiento del centro; no implica que las nuevas ventanas sean aprovechadas.
-
-La figura~\ref{fig:instant_examples} permite ver directamente este proceso:
-la elongación de una célula modifica las restricciones de sus vecinas sin
-que estas tengan que desplazarse. En los tres ejemplos se cierra una
-ventana y se abren una o dos nuevas. Son eventos elegidos para mostrar
-claramente el mecanismo, no una muestra aleatoria.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.76\linewidth,height=.72\textheight,keepaspectratio]{03_deformation_examples.png}
-\caption{Ejemplos de una elongación focal para las tres densidades. Izquierda:
-configuración inmediatamente anterior a la deformación; derecha: inmediatamente
-posterior. La focal está delineada en negro y su flecha indica la dirección de
-elongación (no la velocidad). En azul, redondas que adquieren una ventana
-admisible; en naranja, redondas que pierden su última ventana. Los colores
-identifican las mismas células en ambos paneles. Solo cambia la focal.}
-\label{fig:instant_examples}
+\begin{figure}[htbp]\centering
+\img{deformation_all}\\[.45em]
+\img{deformation_risk}
+\caption{Cambios instantáneos de accesibilidad debido a una elongación. Arriba: frecuencia por vecina considerada. Abajo: aperturas y cierres entre las vecinas que podían abrir o cerrar, respectivamente. Las dos normalizaciones contestan preguntas diferentes.}
+\label{fig:deformation}
 \end{figure}
 
-\FloatBarrier
-\section{Movimiento y propagación direccional}
+Como la elongación conserva área y desplaza el centro hacia delante, libera parte del entorno posterior y ocupa espacio hacia delante. La Fig.~\ref{fig:deformation} muestra una asimetría consistente: se favorecen aperturas detrás y cierres delante. Es importante distinguir apertura por redonda inicialmente bloqueada de cierre por redonda inicialmente factible; las fracciones condicionadas no tienen el mismo denominador. Esta redistribución aparece incluso sin considerar la autopropulsión posterior.
 
-Queremos ahora distinguir el efecto de la deformación del movimiento
-posterior de la focal. Elegimos hasta 100 elongaciones por realización con
-10 unidades de seguimiento, sin seleccionar por la supervivencia de la
-focal. Identificamos las vecinas inicialmente redondas a menos de $4r_0$ y
-conservamos los sectores definidos al nacer la focal. Seguimos cada vecina
-hasta su primera elongación posterior; distintas focales pueden compartir
-una misma vecina.
+\plotfig[.59\linewidth]{deformation_examples}{Ejemplos reales de cambios en la geometría al elongarse una célula focal. Las vecinas redondas destacadas identifican aperturas y cierres de ventanas.}{fig:deformexamples}
 
-En cada instante calculamos para cada vecina $q_{\rm real}$, usando la
-configuración real, y $q_{\rm fijo}$, devolviendo únicamente el centro de
-la focal a la posición que tenía justo después de elongarse. Su forma y
-orientación actuales y todas las demás células quedan intactas. Así
-podemos identificar qué oportunidades están asociadas al desplazamiento
-de la focal en el entorno observado.
+Los ejemplos de la Fig.~\ref{fig:deformexamples} hacen visible el primer eslabón de un mecanismo de reclutamiento: una elongación puede generar nuevas oportunidades de elongación en su entorno. No crea área libre total, sino que redistribuye el espacio disponible de manera direccional.
 
-\recfig{05_translation_opportunities.png}{Fracción de pares focal--vecina con una ventana admisible solo en la configuración real (arriba), solo con el centro focal fijo (centro), y diferencia entre ambas fracciones (abajo, en puntos porcentuales). Se incluyen focales que siguen en su episodio original y vecinas que aún no se elongaron. Líneas por realización y promedio.}{fig:translation_opportunities}
+\section{Qué elongaciones sobreviven y se incorporan a clusters}
+\subsection{Compatibilidad inicial y selección posterior}
+Una nueva elongada puede nacer en cualquier dirección admisible. Pero no todas esas direcciones son igualmente convenientes una vez que empieza a moverse. Comparamos la orientación de nacimiento con la de la elongada más cercana dentro de $4r_0$: alineada si el ángulo es menor o igual que $45^\circ$, opuesta si es mayor o igual que $135^\circ$, oblicua en el intervalo intermedio. La Fig.~\ref{fig:orientexample} ilustra los tres casos.
 
-Si $q_{\rm real}>0$ y $q_{\rm fijo}=0$, el desplazamiento habilita una
-ventana en esa configuración. Si ocurre lo contrario, la bloquea. La
-figura~\ref{fig:translation_opportunities} muestra que el balance es
-positivo detrás de la focal y negativo delante. Una unidad de tiempo
-después del nacimiento, la diferencia es de $+1.1$ a $+1.9$ puntos
-porcentuales detrás y de $-1.9$ a $-3.1$ delante, según la densidad.
-\textbf{El desplazamiento contribuye a la misma redistribución anisotrópica
-del espacio que la deformación inicial.}
+\plotfig{orientation_examples}{Ejemplos reales de elongaciones alineada, oblicua y opuesta respecto de la elongada vecina más próxima. La orientación es polar: importa el sentido además del eje.}{fig:orientexample}
+\plotfig{orientation_survival}{Supervivencia del episodio elongado desde el nacimiento según su orientación inicial respecto de la elongada más próxima.}{fig:survival}
+\plotfig{incorporation}{Primera detección de pertenencia a una componente polar de tamaño al menos seis y contracción previa a la entrada durante el seguimiento desde el nacimiento.}{fig:incorp}
 
-\recfig{05_neighborhood_activations.png}{Evolución de la vecindad inicialmente redonda de la focal, por sector. Arriba: fracción de la cohorte inicial que aún no experimentó su primera elongación y tiene una ventana admisible; centro: fracción que ya experimentó su primera elongación; abajo: disponibilidad entre las vecinas que todavía no experimentaron esa elongación. Los sectores y la cohorte se fijan al nacimiento de la focal, sin condicionar a su supervivencia posterior. Líneas finas por realización y gruesas para sus promedios.}{fig:realized_births}
+Las elongadas que nacen alineadas sobreviven más tiempo (Fig.~\ref{fig:survival}). A las 20 unidades de seguimiento, por ejemplo, a $\rho=0.94$ sobreviven aproximadamente el 71\% de las alineadas y el 56\% de las opuestas; a $\rho=0.98$, el 69\% y el 48\%. Las primeras también se incorporan más frecuentemente a componentes polares (Fig.~\ref{fig:incorp}): a $\rho=0.94$ y a las cinco unidades, alrededor del 68\% frente al 37\% de las opuestas. La mayor incorporación de las alineadas aparece en los 69 realizaciones con soporte para la comparación pareada a ese tiempo. Parte de esta ventaja puede deberse a que una dirección compatible ya favorece el enlace polar desde el nacimiento. Lo importante es que la diferencia también se ve en la supervivencia, que no depende de esa definición de enlace.
 
-¿Se aprovechan estas oportunidades? En la figura~\ref{fig:realized_births}
-seguimos qué fracción de las vecinas inicialmente redondas se elonga al
-menos una vez. No encontramos una mayor frecuencia sistemática de
-elongaciones detrás de la focal. Las oportunidades instantáneas no se
-traducen necesariamente en más eventos acumulados. Nos interesa entonces
-en qué dirección ocurren esas nuevas elongaciones.
+\subsection{Tamaño del grupo, edad del episodio y resistencia mecánica}
+Para una célula elongada en un instante de observación, medimos el riesgo de que termine su episodio elongado en la unidad de tiempo siguiente. No dividimos por la población total ni comparamos únicamente dos snapshots (una célula podría contraerse y volver a elongarse entre ellos). Agrupamos según el tamaño actual de la componente y la edad del episodio.
 
-\recfig{05_birth_direction.png}{Coseno medio entre la dirección de elongación inicial de la focal y la dirección en que se elongan después las redondas de cada sector. La comparación se condiciona a que la vecina efectivamente se elongue.}{fig:direction}
-
-Para cada vecina que se elonga, calculamos
-$\cos(\phi_{\rm vecina}-\phi_{\rm focal})$, usando la orientación de cada
-célula en su respectiva elongación. Un valor de uno indica el mismo sentido,
-y uno de $-1$ indica sentidos opuestos.
-
-\textbf{Las elongaciones que ocurren detrás de la focal tienden a estar
-alineadas con ella} (figura~\ref{fig:direction}): el coseno medio es
-aproximadamente $0.6$ para las tres densidades, mientras que delante es
-mucho menor. En los mismos eventos con referencia local definida, el
-alineamiento con las otras elongadas del entorno es de apenas $0.16$--$0.22$.
-La señal direccional es compatible con la selección de orientaciones
-admisibles en la geometría anterior a cada evento. Así, aunque no haya más
-elongaciones detrás, las que ocurren pueden contribuir a propagar el orden.
-
-\recfig{05_frozen_births.png}{Fracción de enlaces focal--vecina donde la orientación realizada (círculos), o todas las orientaciones admisibles (cuadrados), quedan bloqueadas al devolver la focal a su centro inicial en la geometría exacta del evento posterior. Solo se consideran focales que conservan su episodio elongado original.}{fig:frozen}
-
-Para las vecinas que efectivamente se elongaron repetimos la comparación
-con el centro fijo justo antes de su elongación. En aproximadamente un
-$39$--$42\,\%$ de los pares del sector posterior no queda ninguna
-orientación admisible (figura~\ref{fig:frozen}).
-
-La principal limitación de este análisis es que devolver una célula a su
-posición inicial no equivale a simular qué habría ocurrido sin su
-autopropulsión. La configuración modificada puede tener solapamientos
-artificiales y el entorno habría evolucionado de otra manera. Además, el
-desplazamiento real incluye el movimiento inducido por interacciones.
-Para probar el papel causal de la autopropulsión en el reclutamiento
-direccional necesitamos intervenir en la dinámica.
-
-La figura~\ref{fig:propagation_examples} ilustra el proceso con tres
-secuencias reales: una célula se elonga, avanza y luego una vecina
-inicialmente detrás se elonga en una dirección similar. Los ejemplos se
-seleccionaron por su alineamiento y porque ninguna orientación de la
-vecina sería admisible al devolver la focal a su centro inicial.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{05_propagation_example_094.png}\par\smallskip
-\includegraphics[width=\linewidth]{05_propagation_example_096.png}\par\smallskip
-\includegraphics[width=\linewidth]{05_propagation_example_098.png}
-\caption{Secuencias de reclutamiento direccional para $\rho=0.94$, $0.96$ y
-$0.98$. En naranja, la focal; en azul, la vecina que se elonga después.
-De izquierda a derecha: antes y después de la elongación focal, un instante
-intermedio, y antes y después de la elongación de la vecina. Las flechas
-indican las orientaciones de las células elongadas. Cada fila usa una
-ventana espacial fija; el tiempo se mide desde la elongación focal. Las
-elongaciones posteriores ocurren tras $0.51$, $0.53$ y $0.50$ unidades,
-respectivamente. Todos los paneles corresponden a la trayectoria real;
-la geometría con el centro fijo no se representa.}
-\label{fig:propagation_examples}
+\begin{figure}[htbp]\centering
+\img{size_risk}\\[.5em]\img{age_risk}
+\caption{Riesgo de contracción durante la siguiente unidad temporal según tamaño polar actual (arriba) y edad del episodio elongado (abajo).}
+\label{fig:risk}
 \end{figure}
 
-\FloatBarrier
-\section{Selección dinámica y persistencia}
+Las células de componentes grandes presentan un riesgo menor (Fig.~\ref{fig:risk}). Por ejemplo, para tamaño mayor que 20, el riesgo medio es cercano a 1\%, mientras que para las individuales es de aproximadamente 4--5\%. La tendencia permanece al considerar edades comparables. El resultado es compatible con protección colectiva, pero también puede contener selección: las células longevas y compatibles tienen más oportunidad de formar grupos grandes.
 
-\subsection*{Orientación inicial e incorporación a clusters}
+En el modelo original la solicitud de contracción está determinada por la oposición mecánica longitudinal $B=-\mathbf e\cdot\boldsymbol\mu\mathbf F/v_0$: se solicita si $B\geq1$. Un valor positivo indica una fuerza neta que se opone a la autopropulsión; la contracción geométrica todavía debe ser aceptada.
 
-Llamamos episodio elongado al intervalo entre una elongación y la siguiente
-contracción de esa célula. Al nacer el episodio, comparamos su orientación
-con la de la elongada más próxima (a menos de $4r_0$): alineada si la
-diferencia es menor que $45^\circ$, opuesta si supera $135^\circ$ y oblicua
-en el resto de los casos. Conservamos esta clasificación durante todo el
-episodio y medimos qué fracción sigue elongada sin haberse contraído.
-
-\textbf{Las células que nacen alineadas persisten más}
-(figura~\ref{fig:birth_survival}). Por ejemplo, a $\rho=0.94$, a las 20
-unidades de tiempo siguen elongadas el $69\,\%$ de las alineadas y el
-$56\,\%$ de las opuestas. La orientación inicial no es fuertemente polar
-en general, pero sí importa para la supervivencia posterior.
-
-\recfig{04_birth_survival.png}{Fracción de episodios que permanecen elongados a distintos tiempos desde el nacimiento, clasificados por su orientación inicial respecto de la elongada más próxima. En cada horizonte se incluyen todos los nacimientos con seguimiento administrativo suficiente; las fracciones agrupan episodios y no representan realizaciones independientes.}{fig:birth_survival}
-
-\recfig{04_incorporation.png}{Primera detección de pertenencia a un componente polar de tamaño $S\geq6$ y primera contracción anterior a dicha detección, según orientación de nacimiento. Se incluyen episodios que terminan antes de la primera observación.}{fig:incorporation}
-
-También seguimos la primera detección de pertenencia a un componente
-polar de al menos seis células (figura~\ref{fig:incorporation}, arriba).
-Si la célula se contrae antes, contamos ese evento en el panel inferior,
-sin excluirla de la comparación. Evaluamos la pertenencia cada unidad de
-tiempo, por lo que no distinguimos si se incorporó por desplazamiento o
-si el cluster se formó a su alrededor.
-
-A $\rho=0.94$, después de cinco unidades de tiempo, el $66\,\%$ de las
-alineadas ya fue detectado en un componente de ese tamaño, frente al
-$37\,\%$ de las opuestas. Las alineadas no solo persisten más, sino que
-participan antes y con mayor frecuencia en estructuras colectivas.
-
-\subsection*{Bloqueo mecánico y persistencia}
-
-Para entender qué puede favorecer esta persistencia, estudiamos la
-oposición de las interacciones al avance de una célula elongada. Definimos
-\begin{equation}
- B=-\frac{u_\parallel}{v_0},\qquad
- u_\parallel=\mathbf e_i\cdot\boldsymbol\mu_i\sum_j\mathbf F_{ij},
-\end{equation}
-donde $v_0>0$ es su rapidez intrínseca y $u_\parallel$ la contribución
-mecánica en la dirección de autopropulsión. Si $B<0$, las interacciones
-favorecen el avance; si $B>0$, se oponen a él. Cuando $B\geq1$, compensan
-o superan la autopropulsión y se solicita una contracción, cuya aceptación
-depende además de la seguridad geométrica.
-
-Clasificamos las elongadas por el tamaño de su componente polar en el
-instante de observación y medimos $B$ en ese instante. También seguimos
-$B$ durante la ventana posterior, hasta la primera contracción si ocurre.
-
-\recfig{04_blocking_tail.png}{Distribución acumulada de cola de la oposición mecánica $B$, según el tamaño instantáneo del componente polar. Se muestran curvas por realización y su promedio; la línea vertical marca el umbral de solicitud de contracción.}{fig:blocking}
-
-La figura~\ref{fig:blocking} muestra la probabilidad de superar un nivel
-de oposición, $\Pr(B\geq b)$. Nos interesa particularmente la cola de la
-distribución, porque son los bloqueos extremos los que pueden generar
-contracciones. A $\rho=0.98$, por ejemplo, la fracción de evaluaciones en las ventanas posteriores con
-$B\geq0.9$ es del $1.64\,\%$ para $S=1$ y del $0.18\,\%$ para $S>20$.
-\textbf{Las células de clusters grandes sufren menos bloqueos extremos.}
-La ventaja del movimiento colectivo podría estar en su continuidad
-mecánica, no necesariamente en su velocidad media.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{04_contraction_risk.png}\par\smallskip
-\includegraphics[width=\linewidth]{04_contraction_risk_age.png}
-\caption{Arriba: riesgo de que el episodio elongado termine en la siguiente
-unidad de tiempo, según el tamaño instantáneo del componente polar. Los
-puntos son realizaciones y los rombos sus medias. Abajo: diferencia de
-riesgo (en puntos porcentuales) entre componentes de tamaño $S>20$ y de
-tamaño uno, dentro de la misma realización e intervalo de edad del
-episodio. Se incluyen únicamente episodios de nacimiento conocido en la
-comparación por edad y grupos con al menos 30 observaciones.}
-\label{fig:contraction_risk}
+\begin{figure}[htbp]\centering
+\img{mechanical_tail}\\[.5em]\img[.80\linewidth]{mechanical_mean}
+\caption{Distribuciones de cola de $B$ y comparación de la oposición media y de la exposición a valores próximos al umbral mecánico, según tamaño polar.}
+\label{fig:tails}
 \end{figure}
 
-Para comprobar si esa diferencia se refleja en la persistencia, medimos la
-fracción de elongadas que se contrae durante la siguiente unidad de tiempo,
-clasificándolas por su componente polar actual. El riesgo es del
-$4$--$5\,\%$ para $S=1$ y de alrededor del $1\,\%$ para $S>20$
-(figura~\ref{fig:contraction_risk}, arriba).
+No basta medir la fuerza media (Fig.~\ref{fig:tails}). Las componentes intermedias pueden presentar una oposición media mayor que las individuales, pero las individuales tienen más casos extremos, cercanos al umbral de contracción. Por ejemplo, a $\rho=0.94$ la fracción con $B\geq0.9$ es aproximadamente $1.18\%$ para individuales y $0.21\%$ para las componentes de más de 20. El peligro relevante es la exposición a la cola de la distribución, no únicamente la oposición promedio. Esto permite entender por qué la persistencia puede ser distinta aun cuando las fuerzas medias sean comparables.
 
-¿Puede deberse a que las células de los clusters grandes llevan más tiempo
-elongadas? En el panel inferior comparamos, dentro de cada realización y
-para edades similares, el riesgo de $S>20$ menos el de $S=1$. Las diferencias
-son en general negativas y más marcadas a edades mayores. La asociación
-no se explica solo por la edad, aunque tampoco demuestra que el cluster
-proteja causalmente a sus integrantes.
+\subsection{La contracción como selección de orientaciones}
+Definimos $\mathbf M=\sum_{i\in E}\mathbf e_i$, $P_E=|\mathbf M|/N_E$ y $P_N=|\mathbf M|/N=f_EP_E$. La deformación y la evolución de orientaciones están separadas en el algoritmo. Reconstruyendo el orden antes y después de cada elongación, contracción y actualización angular podemos descomponer exactamente el incremento de cada observable en tres contribuciones:
+\[
+ \Delta P=\Delta P_{\rm elong}+\Delta P_{\rm contr}+\Delta P_{\rm rot}.
+\]
+Sumamos incrementos en el orden real en que ocurren; no suponemos que los tres efectos sean independientes.
 
-Estos resultados sugieren que la organización colectiva podría favorecer
-el mantenimiento de la actividad al reducir los bloqueos que llevan a
-contracciones.
+\plotfig{order_budget}{Contribuciones acumuladas al orden polar por elongación, contracción y rotación. Arriba: normalización por la población total; abajo: por las elongadas. Para $P_E$ se excluye la trayectoria que pasa por $N_E=0$.}{fig:budget}
+\plotfig{selective_contraction}{Contracciones observadas comparadas con remoción de una elongada al azar y alineamiento de las células contraídas. Se conserva como referencia el control aleatorio y se controla por el entorno local en las comparaciones de alineamiento.}{fig:select}
 
-\subsection*{Las contracciones seleccionan orientaciones}
-
-Además de reorientarse, las células pueden entrar y salir de la población
-activa. Para distinguir cómo contribuye cada proceso al orden polar usamos
-\begin{equation}
- P_E=\frac{|\sum_{i\in E}\mathbf e_i|}{N_E},\qquad
- P_N=\frac{|\sum_{i\in E}\mathbf e_i|}{N}=f_EP_E,
-\end{equation}
-con $P_E=0$ si $N_E=0$. El primero mide el orden de las elongadas y el
-segundo incluye también su abundancia.
-
-Calculamos el cambio de cada observable inmediatamente antes y después de
-cada elongación, contracción y etapa de rotación, respetando el orden real
-del barrido. Al acumular por separado estos incrementos obtenemos un
-balance exacto $\Delta P=\Delta P_{R\to E}+\Delta P_{E\to R}+\Delta P_{\rm rot}$.
-
-\recfig{04_order_budget.png}{Balance acumulado de los incrementos de orden polar debidos a elongaciones, contracciones y rotaciones. Arriba, $P_N$; abajo, $P_E$. Las líneas finas corresponden a realizaciones individuales y las gruesas a sus promedios. Para $P_E$ se excluye la realización que alcanza actividad nula.}{fig:order_budget}
-
-La figura~\ref{fig:order_budget} muestra un resultado central:
-\textbf{las contracciones aumentan el orden polar de la población elongada},
-mientras que las elongaciones lo reducen y las rotaciones también
-contribuyen positivamente, en promedio. Por ejemplo, si una
-célula que se mueve en sentido contrario a cuatro alineadas se contrae,
-$P_E$ pasa de $3/5$ a $1$ sin que ninguna se reoriente. En cambio, en las
-trayectorias observadas las contracciones reducen en promedio $P_N$:
-aumentar el orden de las activas no implica aumentar el orden total.
-
-¿Se debe este efecto simplemente a que disminuye $N_E$? Para cada
-contracción real calculamos cuánto cambiaría $P_E$ si, en esa misma
-configuración, elimináramos al azar una elongada. Comparamos el cambio
-real con el promedio de todas esas alternativas. También comparamos el
-alineamiento de la célula que se contrae con el de las demás elongadas,
-respecto de referencias globales y locales que excluyen a la propia célula.
-
-\recfig{04_selective_contraction.png}{Contracciones reales frente a eliminación uniforme de una elongada en la misma configuración. Izquierda: cambio de $P_E$ y exceso respecto del nulo. Centro: exceso de alineamiento global, local y local condicionado por cantidad de vecinas. Derecha: fracción de células sin vecinas elongadas. Se separa la realización que alcanza $N_E=0$.}{fig:selection}
-
-El incremento real de $P_E$ supera al esperado por eliminación aleatoria
-en las 23 realizaciones sin actividad nula (figura~\ref{fig:selection}).
-Los incrementos medios reales son del orden de $10^{-4}$, frente a
-$10^{-6}$ para el control aleatorio. Además, las células que se contraen están peor alineadas global y
-localmente que las alternativas. La selección ya se observa en la
-evaluación de fuerzas que genera la solicitud, antes de la contracción.
-
-\textbf{El sistema puede ordenarse mediante selección de orientaciones,
-sin reorientar las células.} No se impuso una regla explícita que elimine
-las elongadas desalineadas: esta selección emerge de las interacciones y
-la condición mecánica de contracción. El control aleatorio compara estados
-existentes; una simulación con contracciones no selectivas permitiría
-estudiar su contribución a la formación y al mantenimiento del orden.
-
+En promedio, las nuevas elongaciones tienden a introducir desorden en $P_E$, mientras que las contracciones lo incrementan (Fig.~\ref{fig:budget}). Esto no es una consecuencia inevitable de eliminar una célula: al quitar una elongada al azar del mismo conjunto, el cambio medio es mucho menor. El exceso de alineamiento de la Fig.~\ref{fig:select} es el alineamiento de la célula removida menos el promedio bajo la remoción aleatoria: un exceso negativo significa menor alineamiento. La figura muestra que las células que se contraen tienen orientaciones menos compatibles con el orden existente, también al comparar entornos con un número similar de vecinos. La regla mecánica de contracción, sin imponer explícitamente un alineamiento con el grupo, actúa como un filtro que favorece el orden entre quienes permanecen elongadas. En $P_N$, en cambio, eliminar una elongada puede reducir el orden total porque disminuye la población que contribuye al numerador.
 \FloatBarrier
-\section{Discusión y próximos pasos}
 
-Encontramos dos procesos que podrían retroalimentar la actividad. Por un
-lado, los entornos ricos en elongadas presentan una mayor probabilidad de
-elongación, con un aparente colapso entre densidades. Son menos densos,
-pero esa diferencia no explica toda la asociación. La deformación y el
-desplazamiento redistribuyen el espacio de forma anisotrópica y las nuevas
-elongaciones detrás de una focal tienden a estar alineadas con ella,
-aunque no sean sistemáticamente más frecuentes.
+\section{La autopropulsión puede prolongar el reclutamiento}
+El cambio de forma genera una asimetría espacial instantánea, pero después la célula comienza a desplazarse. ¿Ese movimiento sigue modificando las oportunidades de las redondas vecinas? Seguimos cohortes de elongaciones focales y, mientras el episodio focal sigue activo y la vecina está a riesgo, comparamos la geometría real con otra en la que devolvemos sólo el centro de la focal a la posición posterior a su nacimiento, manteniendo las demás variables de ese instante. Es un contrafactual geométrico, no una simulación sin autopropulsión.
 
-Por otro lado, las estructuras polares grandes muestran menos bloqueos
-extremos y menor riesgo de contracción, sin presentar una ventaja de
-activación local. Su papel podría ser principalmente mantener la actividad.
-Las contracciones seleccionan preferentemente elongadas mal alineadas y
-contribuyen al orden de las que permanecen activas. Así, la organización
-colectiva puede surgir no solo por reorientación, sino también por cambios
-de fenotipo que modifican la composición de la población activa.
+\plotfig{translation}{Oportunidades habilitadas o bloqueadas por el desplazamiento de la elongada focal respecto de la geometría con su centro congelado. Sectores definidos en el nacimiento.}{fig:translation}
 
-Para comprobar los mecanismos causales proponemos variar por separado la
-autopropulsión traslacional y el umbral mecánico de contracción, tanto
-globalmente como mediante intervenciones focales. También interesa comparar
-las contracciones mecánicas con un control no selectivo de tasa comparable.
-Finalmente, queremos confirmar los resultados en más realizaciones y
-estudiar la persistencia y el recambio de los clusters a tiempos largos,
-para conectar estos mecanismos con el diagrama de estados.
+Al comienzo el desplazamiento favorece oportunidades detrás y cierres delante (Fig.~\ref{fig:translation}). Esta comparación no significa que una misma ventana se haya cerrado temporalmente en la trayectoria real; indica la diferencia de accesibilidad entre las dos geometrías en un instante dado.
 
+\plotfig{birth_directions}{Alineamiento de las nuevas elongaciones del entorno con la orientación de la elongada focal, por sector.}{fig:birthdir}
+\plotfig{frozen_births}{Fracción de nacimientos reales que dejarían de ser admisibles al devolver el centro focal a su posición inicial, evaluando existencia de una ventana o la dirección efectivamente realizada.}{fig:frozen}
+
+Aunque no encontramos un aumento robusto del número de primeros nacimientos detrás respecto de todos los otros sectores, las direcciones de esos nacimientos sí difieren (Fig.~\ref{fig:birthdir}): detrás, el coseno medio con la orientación focal es próximo a $0.6$, mientras que delante es mucho menor. Además, alrededor de cuatro de cada diez nacimientos posteriores serían geométricamente imposibles al congelar la posición focal (Fig.~\ref{fig:frozen}); la fracción bloqueada para la dirección efectivamente realizada es algo mayor. Esto indica que el desplazamiento favorece oportunidades compatibles con el sentido de movimiento de la célula focal. No demuestra que todas esas elongaciones sean causadas exclusivamente por ella.
+
+\begin{figure}[htbp]\centering
+\img{propagation_094}\\[.35em]\img{propagation_096}\\[.35em]\img{propagation_098}
+\caption{Ejemplos de propagación de nuevas elongaciones en el entorno de una focal en las tres densidades. Los ejemplos ilustran la geometría y la orientación; no son una estimación de frecuencias poblacionales.}
+\label{fig:propagation}
+\end{figure}
+\FloatBarrier
+
+\section{Interpretación y conexión con las intervenciones}
+Podemos organizar los resultados en tres mecanismos complementarios:
+\begin{enumerate}
+\item La elongación redistribuye el espacio y genera nuevas oportunidades, principalmente detrás de la célula que se elonga.
+\item El desplazamiento prolonga esa modificación y favorece orientaciones compatibles con el movimiento de células ya elongadas: un posible mecanismo de \textbf{reclutamiento polar dirigido}.
+\item Las contracciones seleccionan dinámicamente a las elongadas menos compatibles con la organización. Las células que se incorporan a componentes polares grandes muestran menor exposición a oposiciones extremas y mayor persistencia.
+\end{enumerate}
+La retroalimentación no exige que las regiones próximas a los clusters grandes tengan la máxima probabilidad de elongación. Generar nuevos episodios, sobrevivir e incorporarse a grupos son procesos distintos. El conjunto permite pensar en un estado colectivo que se mantiene a través de un recambio continuo, no en un agregado fijo de células.
+
+Queda una pregunta: la misma autopropulsión que genera oportunidades también provoca encuentros y resistencias que pueden terminar episodios elongados. ¿Qué ocurre si modificamos el movimiento activo sin modificar el criterio mecánico de contracción, o viceversa? El informe de intervenciones estudia esa separación directamente.
+
+\appendix
+\section{Cálculo de la fracción angular admisible}\label{app:q}
+Para calcular $q$ mantenemos fija la configuración de las otras células inmediatamente antes de una visita. La propuesta de elongación de una redonda de radio $r_0$ y centro $\mathbf r_i$ tiene razón de aspecto $a=2.7$, semiejes $r_0\sqrt a$ y $r_0/\sqrt a$ y centro
+\[
+ \mathbf r_i'(\theta)=\mathbf r_i+r_0(\sqrt a-1)\mathbf e(\theta),\qquad
+ \mathbf e(\theta)=(\cos\theta,\sin\theta).
+\]
+La condición de área constante y el desplazamiento del centro son los mismos que en las simulaciones. Para que una propuesta sea admisible su solapamiento gaussiano $\xi_{ij}(\theta)$ con cada vecina debe satisfacer $\xi_{ij}(\theta)\leq e^{-1}$. Por lo tanto,
+\[
+ \mathcal A_i=\{\theta\in[0,2\pi):\max_j\xi_{ij}(\theta)\leq e^{-1}\},
+ \qquad q_i=\frac{|\mathcal A_i|}{2\pi}.
+\]
+Aquí $|\mathcal A_i|$ es la suma de las longitudes de todos los intervalos admisibles, no la cantidad de ángulos de una grilla discreta.
+
+\subsection*{Cómo encontramos los intervalos}
+Mostramos por qué podemos resolver esta condición angular sin probar miles de direcciones. En unidades de $r_0$, sea $\mathbf d=(\mathbf r_i-\mathbf r_j)/r_0$ la separación periódica relevante, $s=\sqrt a-1$ y $\mathbf d'=\mathbf d+s\mathbf e(\theta)$. Para cada elipse definimos $D_i=a+a^{-1}$, $W_i=a-a^{-1}$ y $D_j=A_j^2+B_j^2$, $W_j=A_j^2-B_j^2$, con $A_j,B_j$ los semiejes de la vecina en unidades de $r_0$. Escribimos $D=D_i+D_j$ y
+\[
+ G(\theta)=D^2-(W_i-W_j)^2-4W_iW_j\cos^2(\theta-\phi_j)>0.
+\]
+La expresión del solapamiento del modelo puede escribirse como $\xi_{ij}=\exp[-D Q/G]$, donde, con $\mathbf e_j=\mathbf e(\phi_j)$,
+\[
+ Q=|\mathbf d'|^2
+ -\frac{W_i}{D}\left[2(\mathbf d'\cdot\mathbf e)^2-|\mathbf d'|^2\right]
+ -\frac{W_j}{D}\left[2(\mathbf d'\cdot\mathbf e_j)^2-|\mathbf d'|^2\right].
+\]
+La desigualdad equivale entonces a $F_j(\theta)=DQ-G\geq0$. A pesar del desplazamiento del centro, $\mathbf d'\cdot\mathbf e=\mathbf d\cdot\mathbf e+s$ y $\mathbf d'\cdot\mathbf e_j=\mathbf d\cdot\mathbf e_j+s\cos(\theta-\phi_j)$, de modo que los términos cuadrados contienen solamente armónicos de grado hasta dos. Por lo tanto,
+\[
+ F_j(\theta)=c_0+c_1\cos\theta+c_2\sin\theta+c_3\cos2\theta+c_4\sin2\theta.
+\]
+Los coeficientes se recuperan de ocho evaluaciones equiespaciadas de la expresión y comprobamos numéricamente la representación. Para hallar los límites de los intervalos ponemos $z=\tan(\theta/2)$, de modo que $F_j=0$ se reduce a una ecuación polinómica de grado a lo sumo cuatro tras multiplicar por $(1+z^2)^2$. Se consideran también el punto de corte en $\theta=\pi$ y los extremos periódicos. Entre dos raíces consecutivas el signo no cambia; basta evaluar el punto medio. Intersectamos los intervalos admisibles de todas las vecinas y medimos su longitud total. La representación angular es exacta para esta geometría fija; las raíces y las operaciones de intervalos se calculan numéricamente.
+
+Por ejemplo, si las direcciones válidas suman $7.2^\circ$, $q=7.2/360=0.02$ y la probabilidad de que al menos uno de cinco intentos uniformes sea válido es $1-0.98^5\simeq0.096$. Tener una ventana no garantiza que los cinco intentos la encuentren. Buscar siempre una dirección admisible en vez de efectuar cinco intentos cambiaría precisamente esa probabilidad y, por lo tanto, el modelo. Usamos $q$ únicamente para caracterizar la geometría.
 \end{document}

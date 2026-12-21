@@ -1,85 +1,64 @@
 # Recruitment: microscopic dynamics
 
-Continuation of the state diagram at kappa=2.50, N=1000, dt=0.01, from
-original checkpoints at t=2000. Technical pilots cover 10 time units. The
-exploratory microscopic cohort (`job_449903`) covers 100 time units and contains
-24 selected active parents (eight per density: 0.94, 0.96, 0.98), spanning
-initial active fractions. It is not a representative sample. A technical
-pilot and an extended run with the same rho and seed share a trajectory:
-never pool them as independent parents.
+Continuation of the state diagram at $\widetilde\kappa=2.50$, $N=1000$, $\Delta t=0.01$, from active checkpoints at $t=2000$. All six analysis notebooks use the combined 100-unit cohort: 24 original parents (`job_449903`) and 46 additional parents (`job_450653`), i.e. 24, 24 and 22 at densities 0.94, 0.96 and 0.98. These are selected active initial conditions, not an unbiased density ensemble. A technical pilot and an extended trajectory with the same density and seed are not independent parents.
 
-Raw data stay outside Git. Place a dataset in `data/<job_id>/` or set
-`RECRUITMENT_DATA` to its absolute path. On Serafin, use the particular
-`~/recruitment/microscopic_v1/job_<id>` folder (not all jobs together).
+## Analysis (downloaded compact data)
 
-## Analysis order
+Run notebooks 00–05 in the directory `recruitment/`, in order, with the local analysis environment. The default dataset is `processed/combined_449903_450653`. To select another matching dataset set `RECRUITMENT_PROCESSED` to its absolute path. The hidden `.recruitment-root` marker identifies this directory. It must exist (create an empty marker if absent).
 
-1. `00_data_validation.ipynb`: check complete streams one realization at a
-   time; write compact Parquet tables under `processed/<dataset>/`.
-2. `01_activation_and_contraction.ipynb`: population turnover and conditional
-   exposure-normalized rates; run 00 first.
-3. `02_local_elongation_opportunities.ipynb`: exact pre-call geometry,
-   inverse-inclusion-weighted opportunity estimates, local composition and
-   polar component size; best-of-five orientation prediction.
-4. `03_dynamic_generation_of_space.ipynb`: instantaneous opening/closure
-   of angular windows after a focal deformation, at fixed surroundings.
-5. `04_dynamic_selection_and_persistence.ipynb`: birth-episode survival,
-   first observed polar membership versus contraction, mechanical tails,
-   exact polar-order budget, uniform-removal null and request-time alignment.
-6. `05_active_motion_and_propagation.ipynb`: focal advance, opportunities and
-   subsequent birth orientations; frozen-center geometry diagnostics at
-   the actual target sweep rank. These are not dynamical interventions.
+If the combined dataset has already been generated, **do not merge again**. Otherwise, after downloading `recruitment/processed/recruitment_expanded_job_450653` and placing the original processed tables in `recruitment/processed/job_449903`, run from the repository root:
 
-Run the processing scripts from the `recruitment/` directory. The full job is
-required for the report. The scripts' default output directories follow the
-chosen dataset; see `--help` for custom paths. Do not mix smoke and full outputs.
+```bash
+python recruitment/scripts/combine_strengthened_recruitment.py
+```
+
+The merge validates provenance, matching analysis settings, identities, population balance and complete per-parent table counts for all seven microscopic stages. It does not rewrite either source. If the destination exists and a fresh merge is intended, choose a new `--output` and use the environment variable above. NumPy, pandas, Matplotlib, SciPy and a Parquet backend are required. The graph and angular-geometry implementations in `state_diagram/src` and `long_time_dynamics/src` remain part of the original repository.
+
+1. `00_data_validation.ipynb`: integrity and exact population balance of the merged dataset (no raw processing).
+2. `01_activation_and_contraction.ipynb`: total population fluxes and phenotype-exposure rates; distinguish net growth from turnover.
+3. `02_local_elongation_opportunities.ipynb`: weighted observed success, exact feasible angular windows, local density and composition, component-size context; controls and winning-angle calibration follow the main results.
+4. `03_dynamic_generation_of_space.ipynb`: instantaneous geometry at fixed surroundings; opening/closure by sector and susceptibility; selected observed examples.
+5. `04_dynamic_selection_and_persistence.ipynb`: birth orientation and episode persistence, first observed incorporation vs contraction, current-size-dependent risk, mechanical tails and order budget, selective removal; optional observed orientation examples.
+6. `05_active_motion_and_propagation.ipynb`: active transport and further opportunities; directional propagation and frozen-center geometry at the actual target rank. This geometric comparison is not a no-propulsion intervention.
+
+The illustrations in 03, 04 and 05 use the original raw files, by default `data/job_449903`, or set `RECRUITMENT_RAW_EXAMPLES`. If raw files are absent only the examples are skipped; all quantitative analyses use the 70-parent compact data. If a raw directory is present but inconsistent with the data, validation errors are intentional. The 04 examples use exact focal-rank reconstruction and explicitly validate the original nearest E reference and angular separation. They are selected illustrations, not independent observations or tests of outcome.
+
+## Raw preprocessing (only if regenerating data)
+
+The previous raw-data-generating notebook is preserved at `preprocessing/00_prepare_raw_data.ipynb`. It is **not** part of the analysis sequence above. On Serafín use the specific `~/recruitment/microscopic_v1/job_<id>` directory, rather than all jobs together. Set `RECRUITMENT_DATA` to the original raw job (default `data/job_449903`) and execute the preprocessing notebook. For a fresh original-cohort reduction, run the processing scripts from `recruitment/`, as before:
 
 ```bash
 export RECRUITMENT_DATA="$PWD/data/job_449903"
-# Execute notebooks 00 and 01 in order.
+# Execute preprocessing/00_prepare_raw_data.ipynb first.
 python scripts/process_local_geometry.py --data "$RECRUITMENT_DATA"
-# Execute notebook 02.
 python scripts/process_dynamic_space.py --data "$RECRUITMENT_DATA"
-# Execute notebook 03.
 python scripts/process_dynamic_selection.py --data "$RECRUITMENT_DATA"
 python scripts/process_selection_mechanisms.py --data "$RECRUITMENT_DATA"
 python scripts/process_request_alignment.py --data "$RECRUITMENT_DATA"
-# Execute notebook 04.
 python scripts/process_active_propagation.py --data "$RECRUITMENT_DATA"
 python scripts/process_propagation_events.py --data "$RECRUITMENT_DATA"
-# Execute notebook 05.
 ```
 
-## Report
+Do not mix smoke-test and full outputs. For the expanded cohort use the previously supplied CCAD campaign, then combine the two processed datasets.
 
-`latex/recruitment.tex` summarizes the exploratory cohort. Export the eight
-figures from the already executed notebooks (no raw data or recomputation):
+## Report and figure selection
 
-```bash
-python scripts/export_recruitment_figures.py
-cd latex
-pdflatex -interaction=nonstopmode -halt-on-error recruitment.tex
-pdflatex -interaction=nonstopmode -halt-on-error recruitment.tex
-```
+The current `latex/recruitment.tex` and `scripts/export_recruitment_figures.py` still describe the old layout and original cohort. **Do not run the legacy figure exporter on the new notebooks.** A dedicated export mapping and updated report will follow after successful user-side execution. Important plotting cells have persistent `rec_*` notebook metadata tags to identify them after changes in cell positions or display outputs.
 
-The exporter is keyed to the executed notebook layout of commit `404f1dcce`.
-If cells or outputs change, update the mapping rather than silently exporting
-an unrelated figure. Re-execution without output storage is insufficient.
+Planned figure groups from our review (final panel assembly after re-execution):
 
-## Time conventions
+| Notebook | Main evidence |
+|---|---|
+| 01 | Population fluxes; phenotype-exposure rates |
+| 02 | Observed local composition; window existence and width; local density overlay; fixed neighbour count; component-size context |
+| 03 | Opening/closure incidence and susceptible-neighbour probabilities together; real-space deformation examples |
+| 04 | Birth episode survival and observed incorporation; current-size risk (age control complementary); mechanical typical opposition and tails; order budget; selective contraction vs random reference; observed birth orientation examples |
+| 05 | Enabled/disabled opportunities due to focal translation; directional propagation; frozen-center birth geometry; selected real-space trajectories |
 
-Frame k is after movement k. The deformation sweep with index k is at
-physical time (k-1)*dt, before movement k. Mechanical samples k are evaluated
-on the post-deformation geometry, immediately before movement. A contraction
-request at k uses the flag from mechanical sample k-1; that sample can be
-unknown on the first step after a legacy checkpoint. Counts cover inclusive
-integration steps. Plots use relative time since t=2000.
+Additional tables and useful sensitivity checks remain in the notebooks. The report will not reproduce all diagnostic figures. The fixed-neighbour-count matched-composition plot is a possible additional panel, not yet committed to the report.
 
-The microscopic files are float64, with full sweep permutations. No simulator
-or pickle import is required for analysis. The validation reader is intended
-for the fixed-N, two-shape, no-sleep protocol, not arbitrary model settings.
-For longer runs memory is bounded to one realization at a time, but that
-realization's full arrays can temporarily take >1 GB. Parent realizations are
-the replication unit; cells, landmarks, episodes and focal-target links within
-a parent are correlated. The current analyses do not establish the causal
-effect of propulsion or organization.
+## Time conventions and limitations
+
+Frame k is after movement k. The deformation sweep with index k is at physical time `(k-1)*dt`, before movement k. Mechanical samples k are evaluated on the post-deformation geometry before movement. A contraction request at k uses the flag from mechanical sample k-1; that sample can be unknown on the first step after a legacy checkpoint. Counts cover inclusive integration steps. Plots use relative time since t=2000. The compact data validate the fixed-N, binary-shape, no-sleep protocol, not arbitrary simulation settings.
+
+The angular opportunity $q$ is an exact-geometry diagnostic (numerical angular interval boundaries); it is not an added model rule. The five uniform random proposals and minimum-overlap choice are unchanged. The closure/balance of phenotype transition fluxes is a bookkeeping identity; a predictive model would require estimating the rates as functions of the relevant state variables. The parent realization is the replication unit. Cells, landmarks, episodes and focal-target links within a parent are correlated. These observational recruitment results do not by themselves prove causal effects of propulsion or cluster membership.

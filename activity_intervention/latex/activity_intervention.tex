@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\AtBeginDocument{\spanishplainpercent}
+\usepackage{lmodern,amsmath,amssymb,graphicx,caption,geometry,placeins}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\geometry{margin=2.35cm}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.1em}
+\graphicspath{{../figures/}{figures/}}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.65}
+\newcommand{\plotfig}[4][\linewidth]{\begin{figure}[htbp]\centering
+\includegraphics[width=#1,height=.76\textheight,keepaspectratio]{#2}\caption{#3}\label{#4}\end{figure}}
+\newcommand{\img}[2][\linewidth]{\includegraphics[width=#1,height=.76\textheight,keepaspectratio]{#2}}
+\newcommand{\R}{\mathrm{R}}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\vzero}{v_0}
+\author{}
+\date{}
+\title{Intervenciones sobre la actividad y estabilidad de la organización colectiva}
+\begin{document}
+\maketitle
+\section{Motivación}
+El análisis de reclutamiento sugiere un mecanismo de retroalimentación: elongarse redistribuye el espacio disponible, el movimiento favorece nuevas oportunidades y la regla de contracción selecciona orientaciones compatibles con la organización polar. Sin embargo, el movimiento de las elongadas tiene dos posibles efectos contrapuestos. Puede generar nuevas oportunidades al reorganizar su entorno, pero también generar encuentros y fuerzas que produzcan contracciones. Para distinguirlos intervenimos por separado sobre la autopropulsión y sobre el criterio mecánico de contracción.
+
+\section{Diseño de las intervenciones}
+En la dinámica original, una célula elongada tiene velocidad
+\[
+ \dot{\mathbf r}_i=v_0\mathbf e_i+\boldsymbol\mu_i\mathbf F_i,
+\]
+donde $v_0$ es la velocidad de autopropulsión en ausencia de fuerzas, $\mathbf e_i$ la orientación polar del cuerpo y $\boldsymbol\mu_i\mathbf F_i$ la velocidad inducida por las interacciones. Las redondas no tienen autopropulsión. Introducimos dos parámetros adimensionales, $\alpha$ y $\beta$:
+\begin{align}
+ \dot{\mathbf r}_i&=\alpha v_0\mathbf e_i+\boldsymbol\mu_i\mathbf F_i,\label{eq:motion}\\
+ B_i&=-\frac{\mathbf e_i\cdot\boldsymbol\mu_i\mathbf F_i}{v_0},\qquad
+ \text{solicitar contracción si } B_i\geq\beta .\label{eq:criterion}
+\end{align}
+La solicitud se evalúa con la fuerza del paso anterior y la contracción debe todavía superar el criterio geométrico de aceptación. En particular, la condición no es directamente una condición sobre la velocidad efectiva después de introducir $\alpha$, sino sobre la oposición mecánica longitudinal. En el modelo original ambos criterios coinciden: $\alpha=\beta=1$.
+
+La velocidad longitudinal efectiva es $v_\parallel/v_0=\alpha-B$. Por ejemplo, para $B=0.7$, una elongada con $(\alpha,\beta)=(0.5,1)$ retrocede por las fuerzas de interacción pero no solicita contraerse; con $(1,0.5)$ todavía avanza y ya solicita contraerse. En el primer caso, detenerse exige $B=0.5$, pero contraerse exige $B\geq1$: la velocidad longitudinal debe ser negativa, de al menos $-0.5v_0$ en el umbral. La oposición necesaria es la misma en términos absolutos que en el control, pero es el doble de la autopropulsión propia. Reducir $\alpha$ y mantener $\beta$ no equivale a reducir ambos parámetros, aunque partamos de la misma configuración.
+
+Consideramos cinco ramas por checkpoint, que denominamos como en las notebooks:
+\begin{center}
+\begin{tabular}{lcc p{7.3cm}}
+\textbf{Rama} & $\alpha$ & $\beta$ & \textbf{Cambio respecto del modelo original}\\ \hline
+Control & 1 & 1 & Ninguno.\\
+Half motion & 0.5 & 1 & Menor autopropulsión, umbral absoluto sin cambio.\\
+No motion & 0 & 1 & Sin autopropulsión; las fuerzas de interacción se mantienen.\\
+Half threshold & 1 & 0.5 & Menor oposición necesaria para solicitar contracción.\\
+Coupled half & 0.5 & 0.5 & Se reducen ambos parámetros; el umbral absoluto disminuye.\\
+\end{tabular}
+\end{center}
+Usamos $\rho=0.94$ y $0.98$, $N=1000$, $\widetilde\kappa=2.5$, $\Delta t=0.01$. Las 46 configuraciones iniciales activas (24 y 22 por densidad, mismas que los controles de reclutamiento en estas densidades) dan 230 ramas seguidas desde $\tau=t-2000=0$ hasta $\tau=100$. Cada comparación de intervención se realiza entre ramas de la misma configuración inicial; las células y ventanas de una rama no son realizaciones estadísticamente independientes. Los controles reproducen las trayectorias archivadas, y las verificaciones de población, fuerzas y movimientos se realizaron antes de comparar los observables. Las ilustraciones espaciales son ejemplos de la cohorte piloto; las estadísticas incorporan la ampliación.
+
+Además extendimos las tres ramas con $\beta=1$ de ocho configuraciones por densidad hasta $\tau=500$ e incluimos ocho controles de $\rho=0.96$. Son 56 trayectorias largas, con salida más espaciada para posiciones y fuerzas en la continuación ($\Delta\tau=0.1$), pero eventos de deformación conservados. Esta segunda etapa cubre cinco veces la duración de la intervención inicial; no pretende identificar un régimen estacionario.
+
+\section{Respuesta macroscópica: fracción elongada y balance}
+\begin{figure}[htbp]\centering
+\img{example}\\[.4em]\img{example_high}
+\caption{Ejemplos de las tres ramas con $\beta=1$ a $\rho=0.94$ para dos configuraciones iniciales, una con pocas elongadas (arriba) y otra con muchas (abajo). Los colores de las elongadas indican orientación polar; las redondas están en gris.}
+\label{fig:example}
+\end{figure}
+\plotfig{early_example}{Respuesta temprana de las dos ramas de umbral reducido y su control en una configuración ilustrativa a $\rho=0.98$. Comparar la pérdida de elongadas y de estructura en las ramas de umbral reducido.}{fig:earlyexample}
+
+Los ejemplos de las Figs.~\ref{fig:example} y \ref{fig:earlyexample} muestran respuestas muy distintas. Cuando bajamos el umbral, las elongadas se contraen rápidamente. Cuando bajamos sólo la autopropulsión, pueden persistir e incluso aumentar en número; a partir de una población pequeña, el control puede generar elongadas más rápido que \emph{half motion}. Y sin autopropulsión se conserva casi toda la población inicial, pero eso no implica que siga existiendo movimiento colectivo.
+
+\begin{figure}[htbp]\centering
+\img{population}\\[.4em]\img[.82\linewidth]{paired}
+\caption{Evolución de la fracción elongada y comparación pareada de la respuesta final respecto del control. Las líneas finas o puntos corresponden a configuraciones iniciales distintas; las medias resumen las ramas.}
+\label{fig:pop}
+\end{figure}
+
+La Fig.~\ref{fig:pop} confirma que no se trata de ejemplos particulares. A $\rho=0.94$ la media inicial es $0.585$ y a $\tau=100$ resulta $0.583$ en el control, $0.681$ en \emph{half motion} y $0.587$ en \emph{no motion}. A $\rho=0.98$ los valores son $0.369$ inicialmente y $0.391$, $0.419$ y $0.371$ al final. El aumento en \emph{half motion} respecto del control es más claro a $0.94$ (21 de 24 comparaciones positivas), mientras que a $0.98$ hay mayor variabilidad (13 de 22). El efecto de bajar el umbral es mucho más contundente: las 46 ramas de cada tipo terminan sin elongadas.
+
+\plotfig{early_loss}{Detalle del comienzo de la intervención y llegada a cero elongadas. La extinción es muy rápida cuando disminuimos el umbral; llegar a cero por primera vez no excluye un episodio breve posterior.}{fig:earlyloss}
+
+Se observan algunas elongaciones después de alcanzar cero en las ramas de umbral reducido, pero no constituyen una recuperación persistente. En el intervalo estudiado las nuevas elongadas vuelven a contraerse y no se restablece una población colectiva.
+
+\subsection{¿Hay más elongaciones o menos contracciones?}
+Utilizamos el mismo balance del informe de reclutamiento:
+\begin{equation}
+ \dot f_E=(1-f_E)\lambda_{R\to E}-f_E\lambda_{E\to R},
+ \qquad J_+=\frac{b}{N\Delta\tau},\quad J_-=\frac{d}{N\Delta\tau}.
+ \label{eq:balance}
+\end{equation}
+Las tasas $\lambda$ se normalizan por la exposición de cada fenotipo, mientras que los flujos $J_\pm$ se normalizan por toda la población. En ventanas finitas se emplea la fracción media ponderada por exposición. Este balance permite separar la generación de elongadas de su pérdida.
+
+\plotfig{rates_fluxes}{Tasas por unidad de exposición, flujo neto y flujo de recambio por célula de la población total, en las tres ramas con $\beta=1$. No se dibuja la tasa condicionada a un fenotipo sin exposición.}{fig:rates}
+\plotfig{contrast}{Diferencias pareadas entre cada intervención y su control en elongaciones acumuladas, contracciones acumuladas y balance neto, normalizadas por $N$.}{fig:contrast}
+
+Las Figs.~\ref{fig:rates} y \ref{fig:contrast} muestran que la reducción de la autopropulsión no produce más elongaciones que el control. En realidad disminuyen ambas transiciones, pero disminuyen todavía más las contracciones: en \emph{half motion} hay aproximadamente 80--85\% menos elongaciones y más de 90\% menos contracciones en estas ventanas. Por eso el balance neto favorece una fracción elongada mayor. En \emph{no motion} ambas transiciones son casi nulas: la población queda cerca de la configuración inicial. Se manifiestan los dos papeles del movimiento activo: permite reorganizar el entorno y producir nacimientos, pero también contribuye a desestabilizar episodios ya existentes.
+
+\plotfig{initial_dependence}{Respuesta final y cambio de fracción elongada según la condición inicial. No se presupone independencia respecto de la configuración de partida.}{fig:initial}
+
+La respuesta no depende exclusivamente de $\alpha$ y $\beta$ (Fig.~\ref{fig:initial}). Por ejemplo, una configuración inicialmente poco elongada puede aumentar más en control que en \emph{half motion}, porque la generación de nuevas elongaciones es más importante cuando hay pocas elongadas. En configuraciones muy elongadas, la menor pérdida puede dominar. Esto es consistente con el balance, pero no constituye aún una ley cerrada de las tasas en función de $f_E$.
+\FloatBarrier
+
+\section{Qué significa bajar el umbral de contracción}
+\subsection{La configuración inicial ya contiene células susceptibles}
+Recordemos que las ramas parten de una configuración evolucionada con el umbral original. La distribución de $B$ inicial es idéntica para todas ellas. Si una célula tiene $0.5\leq B<1$, al bajar $\beta$ de 1 a 0.5 se vuelve inmediatamente susceptible de solicitar contracción sin que haya cambiado su fuerza. La duda sobre el estado inicial es por lo tanto fundamental: parte de la respuesta abrupta proviene del cambio repentino de regla.
+
+\plotfig{initial_threshold}{Distribución inicial de la oposición mecánica y fracciones de elongadas en los intervalos $0.5\leq B<1$ y $B\geq1$. La región sombreada corresponde a fuerzas que activan la nueva regla pero no la original.}{fig:threshold}
+
+La Fig.~\ref{fig:threshold} verifica que hay una fracción apreciable de elongadas en esa región. Por ello, incluso \emph{coupled half}, que mantiene la relación $\beta/\alpha=1$, tiene un comportamiento muy distinto del control: se reduce el umbral en unidades absolutas de fuerza y no sólo se reescala el tiempo de evolución.
+
+\subsection{De dónde provienen las fuerzas}
+Separamos la resistencia longitudinal en las contribuciones de las redondas y las elongadas,
+\[
+ B=B_R+B_E,qquad
+ B_X=-\frac{\mathbf e_i\cdot\boldsymbol\mu_i\sum_{j\in X}\mathbf F_{ij}}{v_0} .
+\]
+Son contribuciones con signo, no módulos de fuerza. Clasificamos una elongada según si tiene al menos una redonda en contacto (solapamiento mayor que $e^{-1}$) y según el tamaño de su componente polar.
+
+\plotfig{force_split}{Fracción inicialmente susceptible al nuevo umbral y contribuciones firmadas de redondas y elongadas, separando contactos con redondas y tamaño polar.}{fig:split}
+\plotfig[.87\linewidth]{round_needed}{Entre elongadas con $0.5\leq B<1$, proporción para la cual la contribución de las elongadas solas no alcanza $B_E=0.5$.}{fig:needed}
+
+La Fig.~\ref{fig:split} indica que la oposición de las redondas puede ser importante para explicar la exposición al nuevo umbral. En muchos casos, sin la contribución firmada de las redondas en esa geometría, no se alcanzaría siquiera $B=0.5$ (Fig.~\ref{fig:needed}). Esto es consistente con la idea de que los grupos elongados sufren presión del entorno redondo. Pero la descomposición es aritmética en una configuración fija, no una intervención dinámica que elimine las fuerzas de las redondas. Una célula sin contacto directo con redondas puede también recibir oposición de otras elongadas; no hemos identificado trayectorias de transmisión de fuerza.
+
+\subsection{La desestabilización no se limita a las primeras contracciones}
+Separamos las elongadas inicialmente por debajo del nuevo umbral de aquellas ya expuestas. Para las primeras seguimos cuándo atraviesan $B=0.5$ y cuándo termina su episodio morfológico. La pérdida de una fracción inicialmente susceptible no es suficiente para explicar la extinción: también células que no superaban el nuevo umbral al inicio terminan contrayéndose.
+
+\plotfig{threshold_crossings}{Cruces del umbral y finalización del episodio inicialmente elongado, diferenciando la susceptibilidad inicial. Se sigue la primera contracción de cada célula, no los posibles nacimientos posteriores.}{fig:crosses}
+\begin{figure}[htbp]\centering
+\img{first_contraction_094}\\[.5em]\img{first_contraction_098}
+\caption{Ejemplos espaciales en ambas densidades. Izquierda: oposición total inicial y contribución de redondas. Derecha: tiempo hasta la primera contracción de las elongadas originales en tres ramas, representado sobre la geometría inicial; gris indica redondas o episodios aún intactos al tiempo 5.}
+\label{fig:maps}
+\end{figure}
+
+Las Figs.~\ref{fig:crosses} y \ref{fig:maps} muestran pérdida temprana y pérdida posterior de elongadas inicialmente no susceptibles. La oposición puede cambiar porque cambia la geometría tras las contracciones y durante el movimiento. Las secuencias son compatibles con una desestabilización colectiva posterior al cambio de umbral, pero los datos no aíslan causalmente una cascada de fuerza ni el papel de cada vecina.
+
+\subsection{¿Es mejor estar en grupo o estar solo?}
+En el modelo original vimos menos contracciones entre integrantes de grupos grandes. Sin embargo, si clasificamos por tamaño polar \emph{actual} mientras el sistema se está desarmando, mezclamos células que ya eran individuales con las que acaban de quedar aisladas tras perder a sus vecinas. Decidimos entonces fijar los grupos en $\tau=0$ y seguir los episodios originalmente elongados sin reclasificarlos.
+
+\plotfig{initial_survival}{Supervivencia de los episodios elongados iniciales, según el tamaño de la componente polar en $\tau=0$. Los grupos se mantienen fijos para este análisis, aunque las células luego cambien de componente.}{fig:fixedgroups}
+\plotfig{matched_initial_risk}{Contraste de riesgo de primera contracción entre tamaños iniciales (grandes: más de 20; pequeños: 1--5), comparando dentro de la misma configuración e intervalos de oposición inicial y contacto. El soporte común limita la población comparada.}{fig:matched}
+
+Con el umbral original, pertenecer a grupos grandes puede favorecer la persistencia. Con el umbral reducido, esa ventaja no es universal (Fig.~\ref{fig:fixedgroups}). Incluso restringiendo a elongadas con $B_0<0.5$ y balanceando las exposiciones por fuerza inicial y contacto con redondas, la pérdida temprana de células inicialmente en grupos grandes es mayor que la de las inicialmente en grupos pequeños (Fig.~\ref{fig:matched}). Para \emph{half threshold}, la diferencia de riesgo a $\tau=1$ es del orden de $0.29$ a $\rho=0.94$ y $0.17$ a $\rho=0.98$; en \emph{coupled half}, $0.26$ y $0.15$. En control el contraste es pequeño y negativo. La comparación utiliza pesos de soporte común (el mínimo de los tamaños de ambas muestras en cada estrato, aproximadamente 30--39\% de exposición efectiva mediana) y se conserva al estrechar los intervalos de $B_0$. Las bandas muestran intervalos bootstrap puntuales por realización, no por célula. El contraste es condicional a esos entornos iniciales comparables, no una asignación aleatoria de tamaño.
+
+Este resultado matiza la interpretación de recruitment. La protección de una componente polar no es una propiedad puramente geométrica ni incondicional: depende de la regla mecánica. Un grupo que resiste las fuerzas externas con el umbral original puede quedar expuesto cuando ese umbral se reduce. La redistribución de resistencia después de perder integrantes es una hipótesis física consistente con lo observado, que aún debe distinguirse de otras causas de la pérdida posterior.
+\FloatBarrier
+
+\section{Organización, oposición mecánica y transporte}
+\subsection{Cómo se reduce la frecuencia de contracciones}
+La separación de $\alpha$ y $\beta$ modifica la dinámica incluso cuando el umbral absoluto no cambia. La distribución de $B$ evoluciona con la geometría y el movimiento de las células. En la Fig.~\ref{fig:opposition}, las colas de oposición de \emph{half motion} son menores que las del control; para las ramas con umbral reducido sólo se muestra la etapa temprana porque luego desaparece la población elongada.
+
+\plotfig{opposition_distribution}{Distribución acumulada de cola de $B$ durante la respuesta inicial (izquierda) y el intervalo 20--100 (derecha). Las líneas verticales marcan los dos posibles umbrales.}{fig:opposition}
+\plotfig{requests}{Tasa de solicitudes, fracción de solicitudes aceptadas y tasa de contracciones por exposición de elongadas durante $5\leq\tau\leq100$. Cada línea une ramas de una misma configuración.}{fig:requests}
+
+La caída de la tasa de contracción proviene principalmente de una disminución de las solicitudes mecánicas, no de un aumento de los rechazos geométricos (Fig.~\ref{fig:requests}): la aceptación sigue cerca de uno cuando hay solicitudes. Así, no sólo necesitamos una oposición relativamente mayor para solicitar una contracción en relación con la autopropulsión de cada célula, sino que además la distribución de oposiciones que experimentan las células cambia. En particular, se reducen los eventos que alcanzan $B\geq1$ manteniendo fijo ese umbral. No hemos demostrado que la velocidad por sí sola sea suficiente para producir esta diferencia, pues también cambia la organización.
+\subsection{Menor actividad no equivale a mayor transporte}
+La cantidad y el tamaño de los grupos dan información estructural, pero no dicen cuánto se desplazan. Distinguimos la orientación polar del cuerpo de la velocidad efectiva $\mathbf v_i$. Para un conjunto $A$, definimos una medida de coherencia cinemática
+\[
+ C_v(A)=\frac{|\sum_{i\in A}\mathbf v_i|}{\sum_{i\in A}|\mathbf v_i|}.
+\]
+Es análoga a una polarización de las velocidades, ponderada por sus módulos: vale uno si todas las velocidades no nulas apuntan en la misma dirección. No es la polarización de las orientaciones de autopropulsión. Es indefinida si la suma de los módulos es cero. En una ventana temporal sumamos los numeradores y denominadores sobre los instantes de medida. Para los clusters de tamaño al menos seis sumamos los módulos de las resultantes de velocidad de cada componente, divididos por la suma de los módulos individuales para la coherencia y por el número de células incluidas para la velocidad media del centro de masa.
+
+\plotfig{structure}{Evolución de tamaños de componentes polares, espaciales y nemáticas y de las fracciones de células que pertenecen a grupos, en las intervenciones.}{fig:structure}
+\plotfig{actual_motion}{Módulos de velocidad real de elongadas y redondas, y transporte colectivo de elongadas, normalizados por la velocidad de referencia $v_0$.}{fig:speed}
+\plotfig{coherence}{Coherencia global de las velocidades efectivas, coherencia local dentro de componentes polares de tamaño al menos seis y velocidad de sus centros de masa. Las curvas se interrumpen en ausencia de población o de soporte para una cantidad condicionada.}{fig:coherence}
+
+Los observables de las Figs.~\ref{fig:structure}--\ref{fig:coherence} separan tres situaciones:
+\begin{itemize}
+ \item El control mantiene movimiento efectivo y organización polar con recambio continuo.
+ \item En \emph{half motion} sobreviven más elongadas y pueden formarse componentes mayores, pero el movimiento efectivo es menor y la coherencia no aumenta necesariamente. No se puede afirmar que moverlas más lentamente las haga organizarse mejor sin considerar que se ha hecho relativamente más difícil que se contraigan.
+ \item En \emph{no motion} puede conservarse una estructura inicialmente ordenada aunque el desplazamiento colectivo sea casi nulo. La organización morfológica no es en sí misma prueba de transporte activo.
+\end{itemize}
+Los cambios instantáneos de centro asociados a las deformaciones se separan del desplazamiento por integración. Así, los observables cinemáticos no confunden una elongación que desplaza el centro con el movimiento de las células en el tiempo.
+
+\begin{figure}[htbp]\centering
+\img[.43\linewidth]{relative_structure}\hfill
+\begin{minipage}[b]{.51\linewidth}\img{matched_risk}\par\small Diferencia de riesgo para \emph{half motion} respecto del control.\end{minipage}
+\caption{Izquierda: tamaño de la mayor componente polar relativo a todas las elongadas. Derecha: contraste pareado de riesgo de contracción a igual tiempo, tamaño polar y contacto con redondas.}
+\label{fig:relative}
+\end{figure}
+
+Para distinguir el tamaño de una componente de la cantidad de elongadas disponibles usamos $S_{\max}/N_E$ (Fig.~\ref{fig:relative}, izquierda). La comparación a tamaño polar y contacto comparables también indica un menor riesgo de contracción para \emph{half motion} (derecha). El análisis balancea por exposición común, dentro de cada configuración y tiempo de observación. Dado que tamaño y contacto evolucionan de manera distinta según la intervención, esta comparación no mide el efecto causal total de reducir $\alpha$. 
+
+\subsection{Velocidad y eficiencia de desplazamiento}
+Una velocidad menor puede producir distancias menores trivialmente. Por eso comparamos también, para cada cohorte de células, la eficiencia del desplazamiento a un retardo $\ell$:
+\[
+ \eta(\ell)=\frac{\sum_i|\Delta\mathbf r_i(\ell)|}{\sum_i L_i(\ell)},\qquad
+ L_i(\ell)=\sum_{k\in\ell}|\delta\mathbf r_i(k)|.
+\]
+Se reconstruyen los desplazamientos con condiciones periódicas y se excluyen los desplazamientos de centros por deformación. El cociente es adimensional; no aumenta automáticamente al multiplicar todas las velocidades por una constante. Mide cuánto del camino se traduce en desplazamiento neto. La clasificación por estado al comienzo de la ventana no presupone que todas las células mantengan ese estado durante el retardo.
+
+\plotfig{efficiency}{Eficiencia neto/camino para cohortes inicialmente elongadas y redondas en retardos diferentes, usando tiempos posteriores a $\tau=20$.}{fig:efficiency}
+
+La Fig.~\ref{fig:efficiency} confirma que persistencia, eficiencia y transporte absoluto no son observables intercambiables. Un movimiento lento puede ser más rectilíneo sin transportar más lejos por unidad de tiempo. Cuando casi no hay movimiento, la interpretación de este cociente requiere también considerar la magnitud de los desplazamientos.
+\FloatBarrier
+
+\section{Qué ocurre al continuar hasta $\tau=500$}
+\plotfig{long_population}{Evolución de la fracción elongada en las 56 continuaciones hasta $\tau=500$. A $\rho=0.96$ sólo se continúa el control.}{fig:longpop}
+
+Los cambios observados a corto tiempo persisten y se amplifican (Fig.~\ref{fig:longpop}). En las ocho realizaciones de control a $\rho=0.94$ se pasa de $\langle f_E\rangle=0.602$ a $\tau=100$ a $0.603$ a $\tau=500$, mientras que \emph{half motion} pasa de $0.687$ a $0.892$. A $\rho=0.98$, el control baja de $0.392$ a $0.272$ y \emph{half motion} aumenta de $0.420$ a $0.630$. En ambas densidades, en las ocho comparaciones pareadas a $\tau=500$ la rama \emph{half motion} tiene mayor fracción elongada que su control. Sin autopropulsión no se observan nuevos cambios morfológicos entre 100 y 500.
+
+\plotfig[.82\linewidth]{long_rates}{Tasas morfológicas por unidad de exposición durante las trayectorias largas.}{fig:longrates}
+\plotfig[.82\linewidth]{long_balance}{Balance y recambio integrados en bloques de tiempo. El recambio mide la suma de las dos clases de transición por unidad de tiempo y población; no su diferencia.}{fig:longbalance}
+
+El control sigue recambiando activamente las células a pesar de que la fracción elongada puede mantenerse relativamente estable. En \emph{half motion} se conserva el predominio de elongaciones sobre contracciones, pero con un recambio mucho menor que en control (Figs.~\ref{fig:longrates} y \ref{fig:longbalance}). El cambio neto positivo no es un indicador de mayor actividad. Aún no sabemos si \emph{half motion} está acercándose a otro valor estacionario o si sigue evolucionando en escalas mayores.
+
+\subsection{Recambio de la población y persistencia de la estructura}
+Marcamos a las elongadas presentes en $\tau=100$ y seguimos si su episodio persiste ininterrumpidamente. El resto de elongadas a tiempos posteriores corresponde a nuevos episodios; pueden ser nuevas identidades o células del conjunto original que se contrajeron y volvieron a elongarse.
+
+\plotfig[.92\linewidth]{long_renewal}{Fracción total de células elongadas con episodio ininterrumpido desde $\tau=100$ y fracción que corresponde a episodios posteriores. Las áreas suman $f_E$.}{fig:renewal}
+\plotfig[.75\linewidth]{long_structure}{Tamaño de la mayor componente polar durante las trayectorias largas, expresado respecto de la población total y de la población elongada.}{fig:longstructure}
+
+En el control a $\rho=0.94$, a $\tau=500$ sólo una fracción de la población total cercana a $0.055$ permanece elongada sin interrupción desde $\tau=100$, mientras que $0.548$ corresponde a episodios posteriores: alrededor del 91\% de las elongadas presentes se ha renovado en términos de episodio. A $\rho=0.96$ y $0.98$ esa proporción de nuevos episodios alcanza aproximadamente 97\% al agrupar las poblaciones finales. En \emph{half motion} el recambio es más lento: a $\rho=0.94$, $0.537$ de la población total permanece elongada desde 100 y $0.355$ corresponde a nuevos episodios. En \emph{no motion}, la persistencia morfológica es total a partir de $\tau=100$ y no implica actividad.
+
+La Fig.~\ref{fig:longstructure} muestra que las estructuras polares pueden mantenerse o crecer durante esos mismos tiempos de renovación. En el control a $\rho=0.94$ la mayor componente ocupa en promedio cerca del 32\% de la población tanto en bloques tempranos como tardíos. En \emph{half motion}, las componentes son mayores, pero sus velocidades de transporte y coherencia local son menores que en el control. El recambio se observa a nivel poblacional; para afirmar que la estructura persiste mientras se renuevan sus integrantes necesitamos seguir una misma estructura.
+\FloatBarrier
+
+\section{Persistencia de los clusters y recambio de sus integrantes}
+Para estudiar la continuidad de una componente polar, la seguimos entre configuraciones consecutivas separadas por $0.5$ unidades de tiempo. Consideramos componentes de al menos seis elongadas. Exigimos que dos componentes sean correspondencias mutuas únicas por máximo número de integrantes compartidos que permanecen elongados durante el intervalo, con al menos tres integrantes en común y un solapamiento de al menos la mitad de cada componente. Cuando no se puede establecer ese enlace, termina el seguimiento; no permitimos revivir una trayectoria de cluster. Es una definición operacional conservadora de continuidad: una fusión o fragmentación puede dar por terminada una línea aunque parte de la estructura siga presente.
+
+\plotfig[.77\linewidth]{lineage}{Continuidad de la mayor componente polar elegida en cada instante de referencia $\tau=100,200,300,400$ y recambio de identidades entre las componentes que continúan. La incorporación de identidades nuevas se condiciona a la supervivencia de la línea.}{fig:lineage}
+
+En el control a $\rho=0.94$, de 32 componentes iniciales (ocho realizaciones y cuatro instantes de referencia) 17 siguen teniendo una continuación identificable después de 100 unidades; entre esas componentes las identidades nuevas representan aproximadamente el 42\% de sus integrantes y los episodios nuevos cerca del 48\%. A $\rho=0.96$ sobreviven 19 de 32 y la fracción de identidades nuevas es cercana al 55\%; a $\rho=0.98$, sobreviven nueve de 28 con soporte y la fracción es cercana al 38\%. Son conteos de instantes de referencia correlacionados dentro de cada realización; no equivalen a tantas realizaciones independientes. En \emph{half motion}, la continuidad es mayor y el reemplazo de identidades más lento; sin autopropulsión la continuidad estructural es alta y la renovación muy escasa.
+
+\plotfig{lineage_example}{Ejemplo de una componente polar en el control a $\rho=0.94$. Azul: integrantes originales que siguen elongados sin interrupción dentro de la línea; violeta: integrante original en un nuevo episodio dentro de la línea; rojo: integrante original ahora redondo; verde: integrante original elongado fuera de la línea; naranja: integrante nuevo de la línea; gris: demás células. Se representa la caja periódica, por lo que una estructura puede atravesar sus bordes.}{fig:lineageexample}
+
+La Fig.~\ref{fig:lineageexample} muestra el mecanismo visualmente. La componente pasa de 120 elongadas en $\tau=200$ a 209 en $\tau=300$, aunque gran parte de sus integrantes iniciales ya no forman parte de ella. Los colores permiten seguir tanto a las células que se contraen como a las que salen de la componente y permanecen elongadas; el conjunto de las identidades iniciales se conserva al sumar esas categorías.
+
+\textbf{El estado colectivo puede persistir aunque las células individuales que lo componen no lo hagan.} No queremos decir que las células desaparezcan: lo que cambia es su estado elongado y su pertenencia a la componente. Algunas componentes sí desaparecen; la renovación se cuantifica entre las que pueden seguirse. Tampoco afirmamos que el recambio sea necesario para conservar cualquier estructura: la rama sin autopropulsión conserva una parte de la organización casi estática. Lo distintivo del control es la coexistencia de movimiento, organización y reemplazo continuo.
+
+\section{Conclusiones y preguntas abiertas}
+Los resultados de ambas campañas permiten pensar el movimiento colectivo no simplemente como un agregado de células que se alinean, sino como una organización sostenida por transiciones morfológicas en un entorno que evoluciona.
+\begin{enumerate}
+ \item En recruitment vimos que la elongación y el desplazamiento pueden generar ventanas de elongación, con direccionalidad posterior; las elongadas con orientación compatible sobreviven e ingresan con mayor frecuencia en grupos, mientras las contracciones seleccionan orientaciones.
+ \item Las intervenciones muestran que la autopropulsión participa tanto en la generación como en la pérdida de elongadas. Reducirla con el umbral fijo reduce las dos tasas, pero favorece más la persistencia que la producción. Las células pueden necesitar retroceder para contraerse en esa rama. Al reducir el umbral absoluto, en cambio, se desestabilizan las configuraciones, incluso cuando reducimos ambos parámetros conjuntamente.
+ \item No es suficiente medir la fracción elongada ni el tamaño de clusters: organización, velocidad, coherencia efectiva y recambio pueden responder de manera diferente. Las continuaciones largas muestran grupos que se mantienen o crecen mientras se renueva su población.
+\end{enumerate}
+La ecuación de balance~\eqref{eq:balance} proporciona un punto de partida para una descripción efectiva. Una hipótesis a explorar es que las tasas dependen, además de $f_E$ y la densidad, de la organización y de la resistencia mecánica. Es razonable preguntarse si al variar $\alpha$ y $\beta$ por separado aparecen regímenes intermedios con máxima persistencia o máximo transporte. Estas campañas no establecen una dependencia no monótona, una frontera de transición ni un estado estacionario. Antes de afirmarlo habría que explorar valores intermedios, preparar configuraciones correspondientes a cada nueva regla y distinguir respuestas al cambio abrupto de propiedades de largo tiempo. No es necesario hacerlo para sostener las conclusiones mecanísticas obtenidas aquí.
+\end{document}
