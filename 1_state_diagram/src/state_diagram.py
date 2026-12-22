@@ -46,7 +46,7 @@ def root_dir():
     for parent in (here, *here.parents):
         if (parent / '.analysis-root').exists():
             return parent
-        for child in ('state_diagram_rebuild','state_diagram'):
+        for child in ('1_state_diagram','state_diagram_rebuild','state_diagram'):
             p=parent/child
             if (p / '.analysis-root').exists():
                 return p

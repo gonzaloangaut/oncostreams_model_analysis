@@ -21,10 +21,10 @@ DATASETS = {
 
 def root_dir():
     for p in (Path.cwd(), *Path.cwd().parents):
-        for candidate in (p, p/'long_time_dynamics'):
+        for candidate in (p, p/'2_long_time_dynamics', p/'long_time_dynamics'):
             if (candidate/'.longtime-root').is_file():
                 return candidate.resolve()
-    raise FileNotFoundError('Run inside long_time_dynamics or the repository root.')
+    raise FileNotFoundError('Run inside 2_long_time_dynamics or the repository root.')
 
 def load(name, columns=None):
     path = root_dir()/'processed'/DATASETS[name]

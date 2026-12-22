@@ -1,10 +1,13 @@
-# Activity interventions — notebooks consolidadas
+# Activity interventions
 
-Esta revisión conserva las simulaciones y los datos procesados existentes. Las
-figuras de evidencia principal y las de validación se distinguen en
-`cell.metadata.figure_plan` y con etiquetas estables de celda. La clasificación
-es la selección de trabajo para redactar el informe, no una obligación de incluir
-cada figura marcada como candidata.
+Intervenciones controladas a partir de estados parentales compartidos, con
+cinco ramas que permiten variar separadamente la autopropulsión y el umbral
+mecánico de contracción. Se comparan 46 estados iniciales a densidades 0.94 y
+0.98 durante 100 unidades de tiempo; un subconjunto de ramas se prolonga hasta
+500. Se incluyen también los controles largos a densidad 0.96.
+
+[Informe (PDF)](latex/activity_intervention.pdf) ·
+[Fuente LaTeX](latex/activity_intervention.tex)
 
 ## Orden
 
@@ -27,7 +30,7 @@ diagnóstico. Algunas figuras se reagrupan en lugar de repetir paneles.
 
 ## Datos esperados
 
-Dentro de `activity_intervention/processed/`:
+Dentro de `4_activity_intervention/processed/`:
 
 - `job_450387/`: piloto, visualizaciones y reactivaciones opcionales (01).
 - `combined_450387_450464/`: 230 ramas de 46 estados iniciales, con
@@ -43,8 +46,14 @@ ACTIVITY_VISUAL_DATA (01), ACTIVITY_LONG_MICRO (07) y ACTIVITY_LINEAGE_DATA (08)
 La 00 utiliza ACTIVITY_DATA para la campaña combinada.
 
 No es necesario volver a ejecutar scripts de CCAD si estas carpetas ya están
-disponibles. Los archivos procesados no vienen incluidos en este paquete, y el
-paquete no cambia los scripts de procesamiento.
+disponibles. Los datos procesados no se incluyen en Git. Si hay que reconstruir
+la campaña combinada, `scripts/combine_activity_data.py` y
+`scripts/combine_microscopic_data.py` combinan las reducciones ya existentes.
+Los scripts de reducción mecánica y de transporte requieren además el módulo
+`process_activity_pilot.py` de la campaña original; hay que recuperarlo de sus scripts originales, ya que
+no está versionado actualmente en el repositorio.
+Las rutas de los scripts SLURM a `~/activity_intervention/` apuntan al entorno
+de CCAD y no a la carpeta numerada del análisis local.
 
 ## Reproducibilidad y figuras
 
@@ -61,18 +70,24 @@ La 07 mantiene todas las comprobaciones entre el pase macroscópico y la
 reducción microscópica independiente; los observables de transporte de tiempos
 largos tienen una cadencia más gruesa.
 
-El metadato `figure_plan` enumera figuras por el orden de las imágenes que
-produce la celda (no por el índice de todos los outputs, pues también hay tablas
-e impresiones). `report` indica evidencia principal, `diagnostic` controles o
-resultados de apoyo, y `report-candidate` o variantes con selección de panel
-indican decisiones que se resolverán al redactar el informe.
+El metadato `figure_plan` distingue evidencia principal y diagnósticos, y
+las etiquetas `act_*` identifican las celdas seleccionadas. El exportador y
+el informe ya corresponden a las notebooks consolidadas. Desde la raíz del
+repositorio:
 
-**Los scripts de exportación y el TeX anteriores no se actualizan en esta
-revisión.** No ejecutar el exportador anterior sobre estas notebooks: usa
-índices de celda/salida que ya no corresponden. La exportación definitiva se
-preparará junto con el nuevo informe.
+```bash
+python 4_activity_intervention/scripts/export_activity_figures.py
+```
 
-Las celdas modificadas se comprobaron sintácticamente y las nuevas agrupaciones
-de 03, 05, 06 y 08 se ejecutaron y renderizaron con datos sintéticos. La
-validación completa sobre datos reales se debe hacer en el entorno local que
-contiene los CSV, NPZ y manifiestos.
+La exportación lee los PNG de las notebooks ejecutadas y no requiere volver
+a ejecutar las simulaciones. Si faltan outputs, hay que ejecutar las celdas
+correspondientes con los datos adecuados antes de exportar. Para compilar el
+informe, usar `latex/activity_intervention.tex` con las figuras exportadas
+en `figures/`.
+
+Las comparaciones distinguen población elongada, organización estructural,
+transporte efectivo y recambio de miembros. En particular, `half_motion`
+reduce la velocidad activa manteniendo el umbral de contracción de
+referencia: no equivale a reducir simultáneamente ambas escalas. Las
+conclusiones se refieren a las intervenciones estudiadas; no constituyen un
+barrido completo de los parámetros de actividad.

@@ -4,15 +4,15 @@ Continuation of the state diagram at $\widetilde\kappa=2.50$, $N=1000$, $\Delta 
 
 ## Analysis (downloaded compact data)
 
-Run notebooks 00–05 in the directory `recruitment/`, in order, with the local analysis environment. The default dataset is `processed/combined_449903_450653`. To select another matching dataset set `RECRUITMENT_PROCESSED` to its absolute path. The hidden `.recruitment-root` marker identifies this directory. It must exist (create an empty marker if absent).
+Run notebooks 00–05 in the directory `3_recruitment/`, in order, with the local analysis environment. The default dataset is `processed/combined_449903_450653`. To select another matching dataset set `RECRUITMENT_PROCESSED` to its absolute path. The hidden `.recruitment-root` marker identifies this directory. It must exist (create an empty marker if absent).
 
-If the combined dataset has already been generated, **do not merge again**. Otherwise, after downloading `recruitment/processed/recruitment_expanded_job_450653` and placing the original processed tables in `recruitment/processed/job_449903`, run from the repository root:
+If the combined dataset has already been generated, **do not merge again**. Otherwise, after downloading `3_recruitment/processed/recruitment_expanded_job_450653` and placing the original processed tables in `3_recruitment/processed/job_449903`, run from the repository root:
 
 ```bash
-python recruitment/scripts/combine_strengthened_recruitment.py
+python 3_recruitment/scripts/combine_strengthened_recruitment.py
 ```
 
-The merge validates provenance, matching analysis settings, identities, population balance and complete per-parent table counts for all seven microscopic stages. It does not rewrite either source. If the destination exists and a fresh merge is intended, choose a new `--output` and use the environment variable above. NumPy, pandas, Matplotlib, SciPy and a Parquet backend are required. The graph and angular-geometry implementations in `state_diagram/src` and `long_time_dynamics/src` remain part of the original repository.
+The merge validates provenance, matching analysis settings, identities, population balance and complete per-parent table counts for all seven microscopic stages. It does not rewrite either source. If the destination exists and a fresh merge is intended, choose a new `--output` and use the environment variable above. NumPy, pandas, Matplotlib, SciPy and a Parquet backend are required. The graph and angular-geometry implementations in `../1_state_diagram/src` and `../2_long_time_dynamics/src` remain part of the original repository.
 
 1. `00_data_validation.ipynb`: integrity and exact population balance of the merged dataset (no raw processing).
 2. `01_activation_and_contraction.ipynb`: total population fluxes and phenotype-exposure rates; distinguish net growth from turnover.
@@ -25,7 +25,7 @@ The illustrations in 03, 04 and 05 use the original raw files, by default `data/
 
 ## Raw preprocessing (only if regenerating data)
 
-The previous raw-data-generating notebook is preserved at `preprocessing/00_prepare_raw_data.ipynb`. It is **not** part of the analysis sequence above. On Serafín use the specific `~/recruitment/microscopic_v1/job_<id>` directory, rather than all jobs together. Set `RECRUITMENT_DATA` to the original raw job (default `data/job_449903`) and execute the preprocessing notebook. For a fresh original-cohort reduction, run the processing scripts from `recruitment/`, as before:
+The previous raw-data-generating notebook is preserved at `preprocessing/00_prepare_raw_data.ipynb`. It is **not** part of the analysis sequence above. On Serafín use the specific `~/recruitment/microscopic_v1/job_<id>` directory, rather than all jobs together. Set `RECRUITMENT_DATA` to the original raw job (default `data/job_449903`) and execute the preprocessing notebook. For a fresh original-cohort reduction, run the processing scripts from `3_recruitment/`, as before:
 
 ```bash
 export RECRUITMENT_DATA="$PWD/data/job_449903"
@@ -41,21 +41,30 @@ python scripts/process_propagation_events.py --data "$RECRUITMENT_DATA"
 
 Do not mix smoke-test and full outputs. For the expanded cohort use the previously supplied CCAD campaign, then combine the two processed datasets.
 
-## Report and figure selection
+## Report and figures
 
-The current `latex/recruitment.tex` and `scripts/export_recruitment_figures.py` still describe the old layout and original cohort. **Do not run the legacy figure exporter on the new notebooks.** A dedicated export mapping and updated report will follow after successful user-side execution. Important plotting cells have persistent `rec_*` notebook metadata tags to identify them after changes in cell positions or display outputs.
+[Research report (PDF)](latex/recruitment.pdf) ·
+[LaTeX source](latex/recruitment.tex)
 
-Planned figure groups from our review (final panel assembly after re-execution):
+The report and figure exporter correspond to the consolidated notebooks.
+To regenerate the selected figures from the saved, executed notebook outputs,
+run from the repository root:
 
-| Notebook | Main evidence |
-|---|---|
-| 01 | Population fluxes; phenotype-exposure rates |
-| 02 | Observed local composition; window existence and width; local density overlay; fixed neighbour count; component-size context |
-| 03 | Opening/closure incidence and susceptible-neighbour probabilities together; real-space deformation examples |
-| 04 | Birth episode survival and observed incorporation; current-size risk (age control complementary); mechanical typical opposition and tails; order budget; selective contraction vs random reference; observed birth orientation examples |
-| 05 | Enabled/disabled opportunities due to focal translation; directional propagation; frozen-center birth geometry; selected real-space trajectories |
+```bash
+python 3_recruitment/scripts/export_recruitment_figures.py
+```
 
-Additional tables and useful sensitivity checks remain in the notebooks. The report will not reproduce all diagnostic figures. The fixed-neighbour-count matched-composition plot is a possible additional panel, not yet committed to the report.
+The exporter uses stable `rec_*` cell tags and PNG output ordinals, not cell
+indices. The outputs of the executed notebooks must be retained; if an
+optional raw-data illustration has been skipped, restore its executed output
+or provide the original raw files and rerun the corresponding notebook before
+exporting. The report includes selected figures; diagnostics and sensitivity
+checks remain in the notebooks.
+
+The earlier [campaign plan](next_simulations.md) is retained as historical
+documentation, not a list of tasks still awaiting execution. The controlled
+[activity interventions](../4_activity_intervention/) then separate changes in
+propulsion from changes in the mechanical contraction threshold.
 
 ## Time conventions and limitations
 

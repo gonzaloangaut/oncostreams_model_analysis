@@ -61,7 +61,13 @@ def pre_call_states(pos, phi, ar, events, ranks):
 def geometry_modules():
     # Reuse validated Gaussian graph and angular opportunity implementations.
     repo = Path(__file__).resolve().parents[2]
-    for path in (repo/'long_time_dynamics'/'src',repo/'state_diagram'/'src'):
+    for numbered, legacy in (('2_long_time_dynamics', 'long_time_dynamics'),
+                             ('1_state_diagram', 'state_diagram')):
+        path = repo / numbered / 'src'
+        if not path.is_dir():
+            path = repo / legacy / 'src'
+        if not path.is_dir():
+            raise FileNotFoundError(f'Missing shared analysis sources: {path}')
         if str(path) not in sys.path: sys.path.insert(0,str(path))
     import elongation_opportunities as eo
     import cluster_comparison as cc

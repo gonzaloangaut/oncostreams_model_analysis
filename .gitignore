@@ -4,6 +4,8 @@
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.venv/
 
 # LaTeX
 *.aux
@@ -14,12 +16,12 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 
-# Simulation data
+# Local simulation data and generated visualization trajectories
 **/processed/
+**/raw/
+**/data/
+**/ovito/
 **/ovito_final/
 
 # OS/editor
 .DS_Store
-
-# Generated activity visualization data
-/activity_intervention/ovito/

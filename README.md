@@ -1,70 +1,85 @@
 # Oncostreams Model Analysis
 
-This repository contains the numerical validation and systematic analysis of the computational model developed to study the emergence of collective migration in glioma cells.
+Numerical validation and physical analysis of a computational model of
+collective migration in glioma cells. The model couples mechanical interactions
+to reversible morphological changes: round cells can elongate when their
+surroundings permit, elongated cells self-propel, and mechanical opposition
+can trigger contraction.
 
-The simulation model is implemented separately in the [`oncostreams`](https://github.com/gonzaloangaut/oncostreams) repository. This repository focuses on the analysis required to define, validate, and characterize the model.
+The simulator is developed separately in
+[oncostreams](https://github.com/gonzaloangaut/oncostreams). This repository
+contains the analysis notebooks, postprocessing tools, figures and research
+reports.
 
 ## Start here
 
-This is the **current analysis repository** for the oncostreams model.
+The analyses are arranged in the order in which the physical questions arise.
+The reports are in Spanish; notebooks and code can be read independently.
 
-- [Model definition and units (PDF)](preliminary/model/model_and_units.pdf)
-- [Neighbor criterion](preliminary/neighbors/neighbors_definition.ipynb)
-- [Force regularization](preliminary/forces/force_core_analysis.ipynb)
-- [Integration-time-step validation](preliminary/delta_t/delta_t_analysis.ipynb)
-- [Internal deformation-attempt validation](preliminary/def_attempts/def_attempts_analysis.ipynb)
-- [Contraction-overlap safety validation](preliminary/xi_safe/xi_safe_analysis.ipynb)
-- [Processing scripts](scripts/processing/)
+| Stage | Question | Report |
+| --- | --- | --- |
+| [0. Preliminary validation](0_preliminary/) | How is the model defined, and are its numerical choices reliable? | [Model and units](0_preliminary/model/model_and_units.pdf) |
+| [1. State diagram](1_state_diagram/) | Under what conditions does collective activity emerge? | [PDF](1_state_diagram/latex/state_diagram.pdf) · [TeX](1_state_diagram/latex/state_diagram.tex) |
+| [2. Long-time dynamics](2_long_time_dynamics/) | What distinguishes persistent activity, recovery and extinction? | [PDF](2_long_time_dynamics/latex/long_time_dynamics.pdf) · [TeX](2_long_time_dynamics/latex/long_time_dynamics.tex) |
+| [3. Recruitment](3_recruitment/) | How do local geometry, deformation, motion and orientational selection support recruitment? | [PDF](3_recruitment/latex/recruitment.pdf) · [TeX](3_recruitment/latex/recruitment.tex) |
+| [4. Activity intervention](4_activity_intervention/) | What roles do propulsion and the contraction criterion play in sustaining collective organization? | [PDF](4_activity_intervention/latex/activity_intervention.pdf) · [TeX](4_activity_intervention/latex/activity_intervention.tex) |
 
-## Repository structure
+Together, these studies investigate how a collective state can form, persist
+and renew even while individual cells change phenotype. The state diagram
+describes finite-time regimes; it does not by itself establish a thermodynamic
+phase transition. Recruitment provides microscopic evidence and the controlled
+activity interventions test the roles of two model ingredients.
 
-### `preliminary/`
+## Preliminary validation
 
-Analyses used to define the model and justify numerical and modeling choices before studying its physical behavior.
+The numerical protocol is documented in:
 
-Current studies include:
+- [Neighbor criterion](0_preliminary/neighbors/latex/neighbors.pdf)
+- [Force regularization](0_preliminary/forces/latex/force_core_regularization.pdf)
+- [Integration time step](0_preliminary/delta_t/latex/delta_t_validation.pdf)
+- [Elongation proposals](0_preliminary/def_attempts/latex/def_attempts_validation.pdf)
+- [Contraction-overlap safety](0_preliminary/xi_safe/latex/xi_safe_validation.pdf)
 
-- `model/`: model definition, nondimensionalization, and parameter summary.
-- `neighbors/`: definition and justification of the cell-neighbor criterion.
-- `forces/`: force regularization and contraction-overlap safety criterion.
-- `delta_t/`: numerical convergence with respect to the integration time step.
-- `def_attempts/`: sensitivity to the number of internal elongation proposals.
-- `xi_safe/`: validation of the contraction-overlap safety threshold.
+The production choices for these campaigns are `lambda_core = 1`,
+`delta_t = 0.01`, `cell_max_def_attempts = 5`, and
+`contraction_overlap_safety_ratio = 0.8`, with morphology updated once per
+integration step. Campaign-specific control parameters, time horizons and
+analysis conventions are given in the reports.
 
-The preliminary model-protocol validation is complete.
+## Using the repository
 
-### `scripts/processing/`
+- To review the results, start with the PDFs or open the saved notebooks;
+  no simulation data are needed for this.
+- To rerun the analysis, use the local analysis environment (NumPy, pandas,
+  SciPy, Matplotlib, PyArrow, Pillow and Jupyter/IPython). The original
+  simulation campaigns and their processed datasets must be available
+  separately. The repository is not a self-contained copy of the CCAD archives.
+- Place datasets in each stage's local `processed/` directory; follow its
+  README and run its numbered notebooks in order. Begin with data validation.
+  Do not count continuations or multiple intervention branches from the same
+  parent as independent realizations.
+- Shared raw-output reductions are in [scripts/processing/](scripts/processing/).
+  Stage-specific analysis code lives under `src/` and `scripts/`.
+- For the detailed recruitment and intervention reports, figure exporters
+  read the executed notebook PNG outputs by stable cell tags. They do not
+  rerun simulations. Keep these notebooks' outputs if regenerating the reports.
 
-Scripts used to process raw simulation outputs into analysis-ready datasets.
+Compile the TeX reports from their respective `latex/` directories; the
+relative figure paths refer to the adjacent `figures/` directory (for the
+preliminary model report, see its own folder).
 
-## Analysis roadmap
+## Data and repository size
 
-After the preliminary validation is completed, the model will be studied through:
-
-1. a state diagram in density and interaction strength, $(\rho,\kappa)$;
-2. the response to translational and rotational noise;
-3. a high-resolution study of selected transitions, including finite-size effects when appropriate.
-
-These analyses will be added progressively as the physical behavior of the model is characterized.
-
-## Data
-
-Raw simulation outputs and processed datasets are not versioned in this repository because of their size.
-
-Local analysis directories such as `processed/` and `ovito_final/` are excluded through `.gitignore`.
+Raw trajectories, local processed datasets and generated OVITO files are
+excluded from version control. The curated figures, compiled reports and
+executed analysis notebooks are retained for review and figure reproduction.
+Keep campaign data and backups outside Git.
 
 ## Status
 
-The preliminary model-protocol validation is complete.
-
-The fixed production choices are:
-
-- `lambda_core = 1`;
-- `delta_t = 0.01`;
-- `cell_max_def_attempts = 5`;
-- `contraction_overlap_safety_ratio = 0.8`;
-- morphology updated once per integration step.
-
-Simulation horizons and late-time windows will be checked within each physical
-campaign because relaxation times may depend on the control parameters and
-system size.
+The preliminary validation and the four physical-analysis stages above have
+been completed for the campaigns described in the reports. These are research
+reports and supporting analyses, rather than a published article. Further
+campaigns (such as noise sensitivity, finite-size analysis or intermediate
+interventions) can be designed if required by the physical questions or
+subsequent review.
