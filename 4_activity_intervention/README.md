@@ -49,9 +49,9 @@ No es necesario volver a ejecutar scripts de CCAD si estas carpetas ya están
 disponibles. Los datos procesados no se incluyen en Git. Si hay que reconstruir
 la campaña combinada, `scripts/combine_activity_data.py` y
 `scripts/combine_microscopic_data.py` combinan las reducciones ya existentes.
-Los scripts de reducción mecánica y de transporte requieren además el módulo
-`process_activity_pilot.py` de la campaña original; hay que recuperarlo de sus scripts originales, ya que
-no está versionado actualmente en el repositorio.
+Los scripts de reducción mecánica y de transporte utilizan el módulo
+[`process_activity_pilot.py`](scripts/process_activity_pilot.py),
+incluido en el repositorio junto con los demás scripts de procesamiento.
 Las rutas de los scripts SLURM a `~/activity_intervention/` apuntan al entorno
 de CCAD y no a la carpeta numerada del análisis local.
 
