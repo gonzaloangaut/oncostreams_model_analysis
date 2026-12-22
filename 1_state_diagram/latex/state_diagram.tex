@@ -28,10 +28,20 @@
 
 \section{Objetivo y simulaciones}
 
-Queremos estudiar si la disponibilidad de espacio y las interacciones
-mecánicas pueden dar origen a estructuras de movimiento colectivo en un
-sistema de células deformables. Las células comienzan siendo redondas y
-pueden elongarse si hay espacio suficiente. Variamos la densidad
+Queremos entender en qué condiciones aparece el movimiento colectivo en
+un sistema de células que pueden cambiar de forma en respuesta a su
+entorno. Las células redondas no se autopropulsan y adquieren actividad
+al elongarse, cuando encuentran espacio suficiente. A su vez, una
+elongada solicita contraerse cuando la oposición mecánica longitudinal
+es suficiente para detener su avance; la contracción todavía debe ser
+admisible geométricamente. La geometría y las interacciones determinan
+así qué células están activas, pero las propias células activas también
+modifican su entorno al moverse.
+
+Como primer paso estudiamos qué comportamientos emergen de estas reglas
+al variar dos factores que pueden limitar la actividad: la densidad, que
+modifica las restricciones de espacio, y la repulsión, que modifica la
+resistencia mecánica al movimiento. Variamos la densidad
 $\rho=Na_{\rm cel}/A$ (no necesariamente igual a la fracción de área
 ocupada, ya que las células pueden superponerse) y la intensidad de la
 repulsión $\widetilde\kappa$:
@@ -44,7 +54,8 @@ periódicas, $\Delta t=0.01$ y tiempo final $T=2000$). Las posiciones
 iniciales son aleatorias. La deformación se
 permite desde el comienzo, sin una relajación previa de las redondas.
 Usamos $AR_{\max}=2.7$, $\lambda_{\rm core}=1$, cinco propuestas internas
-de elongación, $\xi_{\rm safe}=0.8$ y el protocolo de deformación
+de elongación (umbral de solapamiento $e^{-1}$), $\xi_{\rm safe}=0.8$ y
+el protocolo de deformación
 instantánea, sin ruido aditivo angular ni traslacional.
 
 Caracterizamos el sistema mediante la fracción elongada $f_E=N_E/N$ y
@@ -57,8 +68,12 @@ por el número total de células:
  \label{eq:globalorder}
 \end{equation}
 Aquí $E$ es el conjunto de elongadas y $\phi_i$ su orientación polar.
-Ambos órdenes están acotados por $f_E$. También usamos la fracción de
-realizaciones activas $A(t)$, es decir, aquellas con $N_E(t)>0$.
+Ambos órdenes están acotados por $f_E$. Esta normalización mide cuánto
+orden aporta la población elongada al sistema completo; un valor bajo
+puede deberse tanto a que haya pocas elongadas como a que estén poco
+ordenadas. También usamos la fracción de realizaciones activas $A(t)$,
+es decir, aquellas con $N_E(t)>0$. En este sentido, una realización
+puede estar activa sin necesariamente presentar movimiento colectivo.
 
 Promediamos en la ventana $1500\leq t\leq2000$ y luego sobre las realizaciones ($\langle\overline{X}\rangle$). Los
 observables globales se guardan cada 20 unidades de tiempo y los clusters
@@ -78,10 +93,16 @@ corresponde a un estado estacionario.
 
 La figura~\ref{fig:maps} muestra el comportamiento global. Para repulsiones
 pequeñas, casi todas las células permanecen elongadas y aparecen
-estructuras con orden polar. Al aumentar la densidad y la repulsión
-disminuyen la fracción elongada, el orden polar y la fracción de
-realizaciones activas. La pérdida de actividad ocurre a densidades cada
-vez menores al aumentar $\widetilde\kappa$.
+estructuras con orden polar. En términos generales, al aumentar la
+densidad y la repulsión disminuyen la fracción elongada, el orden polar
+y la fracción de realizaciones activas. La pérdida de actividad aparece
+a densidades menores para repulsiones más fuertes.
+
+Nos interesa distinguir dos fenómenos: dejar de tener estructuras
+colectivas y dejar de tener células elongadas. Las dos cosas pueden
+ocurrir juntas, pero no son necesariamente equivalentes. Para entender
+esta diferencia necesitamos mirar tanto las configuraciones espaciales
+como las trayectorias individuales.
 
 \begin{figure}[htbp]
 \begin{center}
@@ -148,7 +169,16 @@ finitos.}
 
 \subsection{Actividad y heterogeneidad entre realizaciones}
 
-La región con $\tilde{kappa}=2.5$ parece particularmente interesante porque a densidades medianas las células logran elongarse en su totalidad (o casi) y presentan orden polar junto con clusters de gran tamaño; mientras que al aumentar la densidad se ve el efecto de las células redondas y al final terminan todas en este estado.
+El corte $\widetilde\kappa=2.50$ permite seguir ese cambio de
+comportamiento sin modificar la intensidad de la interacción. A
+densidades intermedias casi todas las células logran elongarse y se
+forman estructuras polares grandes. Al aumentar la densidad aparecen
+poblaciones mixtas de redondas y elongadas, y, para las densidades más
+altas, muchas realizaciones pierden completamente la actividad.
+
+La cuestión es si la caída de la fracción elongada media refleja una
+disminución gradual de la población elongada en todas las realizaciones
+o si se debe a que algunas se extinguen mientras otras siguen activas.
 
 Para $\rho=0.94$ las 64 realizaciones conservan elongadas al final de la
 simulación. Para $\rho=0.96$, $0.98$ y $1.00$ quedan activas 59, 22 y 3,
@@ -180,13 +210,19 @@ como completamente redondas a $T=2000$ (figura~\ref{fig:mixed}). Algunas
 realizaciones que terminan redondas habían alcanzado cientos de células
 elongadas (figura~\ref{fig:outcomes}). Esto muestra que la extinción no
 se debe simplemente a que las células no puedan elongarse al comienzo.
+El sistema puede desarrollar movimiento y luego perder la población
+que lo produce. Por lo tanto, además de la posibilidad de generar
+actividad, importa su capacidad de mantenerse.
 
 Para $\widetilde\kappa=2.50$ y $\rho\geq0.90$, todas las realizaciones
 presentaron elongadas en algún registro y, tras el primer retorno a
 cero, no observamos reactivaciones. Esto sugiere que el acomodamiento
 mecánico del sistema podría dificultar la aparición de nuevas elongadas.
 El estado completamente redondo parece comportarse como absorbente en
-las escalas de tiempo observadas.
+las escalas de tiempo observadas. Los registros de esta primera campaña
+no permiten asegurar que no pueda haber reactivaciones ni que las
+realizaciones activas en $T=2000$ vayan a permanecer activas
+indefinidamente.
 
 \begin{figure}[htbp]
 \begin{center}
@@ -212,8 +248,10 @@ es la media de ensamble.}
 
 \subsection{Elongaciones y contracciones}
 
-Para entender un poco mejor cómo se llega al estado completamente
-redondo, miramos el balance de cambios de fenotipo,
+Para empezar a entender cómo se pierde la actividad, volvemos a la
+dinámica microscópica: la población elongada crece cuando se elongan
+redondas y disminuye cuando las elongadas se contraen. Miramos el
+balance de cambios de fenotipo,
 $\Delta N_E=N_{R\to E}-N_{E\to R}$, donde se cuentan las elongaciones
 exitosas y las contracciones que terminan en células redondas.
 En la figura~\ref{fig:mechanism} comparamos tres realizaciones que se
@@ -222,7 +260,11 @@ con valores similares de $f_E$ a $t=300$. Durante períodos prolongados
 las tasas de elongación y contracción se compensan aproximadamente;
 al perderse la población elongada, ambas tasas terminan cayendo. La
 comparación muestra que la extinción puede ser un proceso tardío, pero
-no permite establecer qué desencadena la pérdida de actividad.
+no permite establecer qué desencadena la pérdida de actividad. Hay
+aquí una primera pista: una fracción elongada aproximadamente constante
+no implica que la población sea estática; puede estar sostenida por
+elongaciones y contracciones que se compensan. Nos preguntamos entonces
+si la organización de esa población puede influir en su persistencia.
 
 \begin{figure}[htbp]
 \centering
@@ -237,8 +279,11 @@ no permite establecer qué desencadena la pérdida de actividad.
 
 \subsection{Definiciones y ejemplos}
 
-Para complementar los parámetros de orden global, comparamos tres
-definiciones de cluster de elongadas. Los clusters son componentes
+Para responder a esa pregunta necesitamos una medida de organización
+que no dependa solamente de la cantidad de elongadas. Además, el orden
+global no nos dice si las células que apuntan en direcciones similares
+se encuentran próximas entre sí. Para caracterizar las estructuras
+locales comparamos tres definiciones de cluster de elongadas. Los clusters son componentes
 conexos de grafos no dirigidos. Dos células $i,j$ se conectan según:
 \begin{align*}
  \text{Espacial:}\quad &\xi_{ij}>e^{-1},\\
@@ -373,8 +418,9 @@ cantidad incluye los casos $S_1^{\rm nem}=S_1^{\rm pol}=0$.}
 
 \subsection{Conectividad dentro de las elongadas}
 
-Una disminución de $S_1/N$ puede reflejar la pérdida de elongadas o una
-menor conectividad entre las que quedan. Para distinguir ambas
+Volvemos ahora a la diferencia entre la pérdida de actividad y la
+pérdida de organización. Una disminución de $S_1/N$ puede reflejar la
+pérdida de elongadas o una menor conectividad entre las que quedan. Para distinguir ambas
 contribuciones usamos $S_1/N_E$ y la identidad, válida por configuración,
 \begin{equation}
  \frac{S_1}{N}=f_E\frac{S_1}{N_E},\qquad N_E>0.
@@ -403,7 +449,9 @@ elongada se obtiene $S_1/N_E=1$ sin ninguna organización colectiva.
 
 \section{Orden polar y nemático entre las elongadas}
 
-Para comparar la simetría de la organización sin el factor $f_E$,
+La conectividad nos dice cómo se agrupan las elongadas. Complementamos
+esa información con la organización orientacional global. Para
+comparar la simetría de la organización sin el factor $f_E$,
 calculamos, en cada registro con elongadas,
 \begin{equation}
  P_E=\frac{P_2}{f_E},\qquad Q_E=\frac{Q_2}{f_E}.
@@ -438,23 +486,38 @@ la población permanece mayoritariamente elongada sin formar grandes
 estructuras colectivas.
 \FloatBarrier
 
-\section{Comentarios y próximos pasos}
+\section{De la caracterización de los estados a su persistencia}
 
-Por ahora distinguimos tres comportamientos: sistemas con una población
-elongada y grandes estructuras polares; sistemas mayoritariamente
-elongados pero con poco orden colectivo (por ejemplo, a baja densidad
-y repulsión fuerte); y sistemas que terminan completamente redondos.
-El análisis de clusters permite ver que, al acercarnos a la extinción,
-no solo disminuye la cantidad de elongadas sino también la conectividad
-relativa entre ellas.
+El modelo da lugar a tres comportamientos que conviene distinguir:
+\begin{itemize}
+ \item una población elongada organizada en grandes estructuras
+ polares;
+ \item una población mayoritariamente elongada, pero con poco orden
+ colectivo (por ejemplo, a baja densidad y repulsión fuerte);
+ \item una población que termina completamente redonda y pierde la
+ actividad.
+\end{itemize}
+Por lo tanto, encontrar espacio para elongarse no garantiza por sí solo
+la aparición de grandes estructuras colectivas. Además, al acercarnos
+a la región de extinción no solo disminuye la cantidad de elongadas:
+también disminuye su conectividad relativa. Todavía no sabemos si esa
+pérdida de organización favorece la extinción o si ambas son consecuencia
+de las mismas restricciones mecánicas.
 
-Nos interesa particularmente la región de $\widetilde\kappa=2.50$ y
-$\rho\simeq0.96$--$0.98$, tanto por el cambio de los observables como por
-la heterogeneidad entre realizaciones. Estamos extendiendo las
-simulaciones a $T=10\,000$ para densidades altas, para ver si las
-realizaciones activas persisten, si continúan extinguiéndose y si
-aparecen reactivaciones. A partir de esto podremos decidir dónde refinar
-la grilla de densidades y estudiar distintos tamaños de sistema para
-caracterizar mejor la posible transición.
+El corte $\widetilde\kappa=2.50$ y, en particular, la región de
+$\rho\simeq0.96$--$0.98$ nos permiten estudiar esta pregunta. Encontramos
+realizaciones con los mismos parámetros que llegan a destinos distintos
+y otras que pierden actividad después de haber desarrollado una
+población elongada considerable. Como se trata de observaciones a
+$N=1000$ y $T=2000$, hablamos de un diagrama de estados a tiempo finito,
+no de una transición de fase ya caracterizada en el límite
+termodinámico.
+
+El siguiente paso es extender las simulaciones de este corte hasta
+$T=10\,000$ para distinguir la persistencia de las extinciones tardías y
+estudiar si importa cómo están organizadas las células que permanecen
+elongadas. Esa es la pregunta que retomamos en el informe de tiempos
+largos: más allá de cuándo aparece el movimiento colectivo, queremos
+entender en qué condiciones puede sostenerse.
 
 \end{document}
